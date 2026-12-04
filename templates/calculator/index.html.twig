@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page.title }}{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+{% block og_title %}{{ page.title }}{% endblock %}
+{% block og_description %}{{ page.description }}{% endblock %}
+{% block twitter_title %}{{ page.title }}{% endblock %}
+{% block twitter_description %}{{ page.description }}{% endblock %}
+
+{% block body %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-3">{{ page.h1 }}</h1>
+                <p class="text-secondary">{{ page.lead }}</p>
+                <form id="calc-form">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="marketplace">Маркетплейс</label>
+                            <select class="form-select" id="marketplace" name="marketplace">
+                                {% for code, label in marketplaces %}
+                                    <option value="{{ code }}" {% if input.marketplace == code %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="category-filter">Категория</label>
+                            <input class="form-control mb-2" id="category-filter" type="search" placeholder="Найти раздел" autocomplete="off">
+                            <select class="form-select" id="category" name="category" data-selected="{{ input.category }}"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="price">Цена продажи, ₽</label>
+                            <input class="form-control" id="price" name="price" inputmode="decimal" value="{{ input.price }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="cost">Себестоимость, ₽</label>
+                            <input class="form-control" id="cost" name="cost" inputmode="decimal" value="{{ input.cost }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="commission_percent">Комиссия, %</label>
+                            <input class="form-control" id="commission_percent" name="commission_percent" inputmode="decimal" value="{{ input.commission_percent }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="logistics">Логистика, ₽</label>
+                            <input class="form-control" id="logistics" name="logistics" inputmode="decimal" value="{{ input.logistics }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="storage">Хранение, ₽</label>
+                            <input class="form-control" id="storage" name="storage" inputmode="decimal" value="{{ input.storage }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="ads_percent">Реклама, % от цены</label>
+                            <input class="form-control" id="ads_percent" name="ads_percent" inputmode="decimal" value="{{ input.ads_percent }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tax_percent">Налог, % от цены</label>
+                            <input class="form-control" id="tax_percent" name="tax_percent" inputmode="decimal" value="{{ input.tax_percent }}">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-4" id="download" type="button">Скачать расчёт</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Результат</h2>
+                <dl class="row mb-0" id="result">
+                    <dt class="col-7">Комиссия</dt><dd class="col-5 text-end" data-field="commission">0.00 ₽</dd>
+                    <dt class="col-7">Реклама</dt><dd class="col-5 text-end" data-field="ads">0.00 ₽</dd>
+                    <dt class="col-7">Налог</dt><dd class="col-5 text-end" data-field="tax">0.00 ₽</dd>
+                    <dt class="col-7">Прибыль</dt><dd class="col-5 text-end fw-semibold" data-field="profit">0.00 ₽</dd>
+                    <dt class="col-7">Маржа</dt><dd class="col-5 text-end fw-semibold" data-field="margin">0.00%</dd>
+                </dl>
+                <a class="btn btn-outline-primary w-100 mt-3 d-none" id="affiliate-link" href="{{ affiliate_url }}" target="_blank" rel="sponsored noopener noreferrer">Посмотреть цену и спрос в MPSTATS</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script id="rates-data" type="application/json">{{ rates|json_encode|raw }}</script>
+<script src="{{ asset('js/calculator.js') }}"></script>
+
+<section class="mt-5">
+    <h2 class="h5 mb-3">Комиссия по разделам</h2>
+    <div class="d-flex flex-column gap-3">
+        {% for code, title in {'wb': 'Wildberries', 'ozon': 'Ozon'} %}
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-baseline mb-3">
+                        <h3 class="h6 mb-0">{{ title }}</h3>
+                        <span class="text-secondary small">{{ catalog[code]|length }}</span>
+                    </div>
+                    <div class="category-board">
+                        {% for item in catalog[code] %}
+                            <a class="category-chip{% if page.slug|default('') == item.slug and page.urlMarketplace|default('') == item.urlMarketplace %} is-active{% endif %}" href="{{ path('category', {marketplace: item.urlMarketplace, slug: item.slug}) }}">
+                                <span>{{ item.category }}</span>
+                                <span class="rate">{{ item.rateLabel }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
