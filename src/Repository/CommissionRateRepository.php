@@ -11,9 +11,20 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class CommissionRateRepository extends ServiceEntityRepository
 {
+    /** @var list<CommissionRate>|null */
+    private ?array $sorted = null;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, CommissionRate::class);
+    }
+
+    /**
+     * @return list<CommissionRate>
+     */
+    public function findAllSorted(): array
+    {
+        return $this->sorted ??= $this->findBy([], ['marketplace' => 'ASC', 'category' => 'ASC']);
     }
 
     /**
@@ -23,7 +34,7 @@ class CommissionRateRepository extends ServiceEntityRepository
     {
         $grouped = ['wb' => [], 'ozon' => []];
 
-        foreach ($this->findBy([], ['marketplace' => 'ASC', 'category' => 'ASC']) as $rate) {
+        foreach ($this->findAllSorted() as $rate) {
             $grouped[$rate->getMarketplace()][] = [
                 'category' => $rate->getCategory(),
                 'percent' => $rate->getPercent(),

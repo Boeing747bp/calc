@@ -2,6 +2,8 @@ twig:
     file_name_pattern: '*.twig'
     globals:
         affiliate_url: '%env(AFFILIATE_URL)%'
+        affiliate_erid: '%env(AFFILIATE_ERID)%'
+        affiliate_advertiser: '%env(AFFILIATE_ADVERTISER)%'
 
 when@test:
     twig:

@@ -58,7 +58,7 @@ final class CategoryCatalog
         $used = ['wb' => [], 'ozon' => []];
         $pages = [];
 
-        foreach ($this->rates->findBy([], ['marketplace' => 'ASC', 'category' => 'ASC']) as $rate) {
+        foreach ($this->rates->findAllSorted() as $rate) {
             $code = $rate->getMarketplace();
             if (!isset(self::URL_NAMES[$code])) {
                 continue;

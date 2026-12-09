@@ -7,14 +7,19 @@ use App\Service\CategoryCatalog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
+#[Cache(maxage: 3600, public: true)]
 class CalculatorController extends AbstractController
 {
     private const MARKETPLACES = [
         'wb' => 'Wildberries',
         'ozon' => 'Ozon',
     ];
+
+    /** Date of the commission tables shown on the pages. */
+    private const RATES_UPDATED = '2026-12-04';
 
     #[Route('/', name: 'calculator')]
     public function index(Request $request, CommissionRateRepository $rates, CategoryCatalog $catalog): Response
@@ -25,6 +30,7 @@ class CalculatorController extends AbstractController
             'catalog' => $catalog->grouped(),
             'input' => $this->inputFrom($request),
             'canonical' => $this->generateUrl('calculator', [], 0),
+            'rates_updated' => self::RATES_UPDATED,
             'page' => [
                 'title' => 'Калькулятор юнит-экономики Wildberries и Ozon',
                 'description' => 'Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу, логистика, хранение, реклама и налог. Результат сразу, расчёт можно скачать.',
@@ -52,6 +58,7 @@ class CalculatorController extends AbstractController
             'catalog' => $catalog->grouped(),
             'input' => $this->blankInput($page['code'], $page['category']),
             'canonical' => $this->generateUrl('category', ['marketplace' => $marketplace, 'slug' => $slug], 0),
+            'rates_updated' => self::RATES_UPDATED,
             'page' => $page,
         ]);
     }
@@ -68,7 +75,7 @@ class CalculatorController extends AbstractController
         }
 
         return new Response(
-            $this->renderView('sitemap.xml.twig', ['urls' => $urls]),
+            $this->renderView('sitemap.xml.twig', ['urls' => $urls, 'lastmod' => self::RATES_UPDATED]),
             200,
             ['Content-Type' => 'application/xml; charset=UTF-8'],
         );
@@ -96,8 +103,12 @@ class CalculatorController extends AbstractController
             'cost' => $this->number($source->get('cost', '0')),
             'commission_percent' => $this->number($source->get('commission_percent', '')),
             'logistics' => $this->number($source->get('logistics', '0')),
+            'reverse_logistics' => $this->number($source->get('reverse_logistics', '0')),
+            'buyout_percent' => $this->number($source->get('buyout_percent', '100')),
             'storage' => $this->number($source->get('storage', '0')),
             'ads_percent' => $this->number($source->get('ads_percent', '0')),
+            'acquiring_percent' => $this->number($source->get('acquiring_percent', '1.5')),
+            'tax_mode' => $source->get('tax_mode') === 'income_expense' ? 'income_expense' : 'income',
             'tax_percent' => $this->number($source->get('tax_percent', '6')),
         ];
     }
@@ -114,8 +125,12 @@ class CalculatorController extends AbstractController
             'cost' => '0',
             'commission_percent' => '',
             'logistics' => '0',
+            'reverse_logistics' => '0',
+            'buyout_percent' => '100',
             'storage' => '0',
             'ads_percent' => '0',
+            'acquiring_percent' => '1.5',
+            'tax_mode' => 'income',
             'tax_percent' => '6',
         ];
     }
