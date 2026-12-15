@@ -1,0 +1,74 @@
+{% set pct = page.percent + 0 %}
+{% set pct_max = page.percent_max is not null ? page.percent_max + 0 : pct %}
+{% set is_ozon = page.code == 'ozon' %}
+{% set is_fashion = is_ozon and page.category in ['Одежда', 'Обувь', 'Галантерея и аксессуары'] %}
+{% set prices = is_ozon ? [90, 250, 1000, 3000] : [500, 1000, 3000] %}
+
+<section class="mt-5">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Сколько заберёт {{ page.label }}: {{ page.category }}</h2>
+
+            {% if is_ozon %}
+                <p>Ozon берёт процент со всей цены, а ставка зависит от того, в какую ступень цена попала: до 100 ₽ включительно, от 101 до 300 ₽ и дороже 300 ₽. В категории «{{ page.category }}» для цены дороже 300 ₽ это {{ page.rateLabel }}. Ставка одинаковая на FBO и FBS.</p>
+                {% if is_fashion %}
+                    <p>Если ваш тип товара есть в списке Fashion и вы попали в программу, ставка — 27% до 31 января 2028 года по всем схемам. В калькуляторе для этого есть отметка под выбором категории.</p>
+                {% endif %}
+            {% else %}
+                <p>У Wildberries ставка задаётся на предмет, а не на весь раздел. В разделе «{{ page.category }}» на FBO она {{ page.rateLabel }}. Точную ставку своего предмета смотрите в кабинете продавца в разделе «Тарифы».</p>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-3">
+                    <thead>
+                        <tr>
+                            <th>Цена</th>
+                            <th class="text-end">Ставка</th>
+                            <th class="text-end">Комиссия</th>
+                            <th class="text-end">Остаётся до прочих расходов</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for price in prices %}
+                            {% if is_ozon %}
+                                {% set rate = price <= 100 ? min(17, pct) : (price <= 300 ? min(23, pct) : pct) %}
+                            {% else %}
+                                {% set rate = pct %}
+                            {% endif %}
+                            {% set fee = price * rate / 100 %}
+                            <tr>
+                                <td>{{ price|number_format(0, ',', ' ') }} ₽</td>
+                                <td class="text-end">{{ rate|number_format(1, ',', '')|replace({',0': ''}) }}%</td>
+                                <td class="text-end">{{ fee|number_format(2, ',', ' ') }} ₽</td>
+                                <td class="text-end">{{ (price - fee)|number_format(2, ',', ' ') }} ₽</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if not is_ozon and pct_max != pct %}
+                <p class="small text-secondary">В таблице нижняя граница вилки. При ставке {{ pct_max|number_format(1, ',', '')|replace({',0': ''}) }}% с 1 000 ₽ уйдёт {{ (1000 * pct_max / 100)|number_format(2, ',', ' ') }} ₽.</p>
+            {% endif %}
+
+            <h3 class="h6 mt-4">Что ещё вычесть из цены</h3>
+            <p class="mb-0">Комиссия — только часть расходов. Дальше идут логистика до покупателя и обратно для невыкупов, хранение, реклама, эквайринг, налог и, если вы платите НДС на УСН, сам НДС. Всё это учитывает калькулятор выше: выберите категорию, впишите цену и себестоимость, и он покажет прибыль, цену безубыточности и цену под нужную маржу.</p>
+        </div>
+    </div>
+</section>
+
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+        {
+            '@type': 'Question',
+            name: 'Какая комиссия у ' ~ page.label ~ ' в разделе «' ~ page.category ~ '»?',
+            acceptedAnswer: {'@type': 'Answer', text: page.lead}
+        },
+        {
+            '@type': 'Question',
+            name: 'Какие расходы, кроме комиссии, нужно учесть?',
+            acceptedAnswer: {'@type': 'Answer', text: 'Логистику до покупателя и обратную логистику невыкупов, хранение, рекламу, эквайринг, налог УСН и НДС, если вы его платите.'}
+        }
+    ]
+}|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
