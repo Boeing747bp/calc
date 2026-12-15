@@ -8,6 +8,7 @@
 {% block twitter_description %}{{ page.description }}{% endblock %}
 
 {% block body %}
+{% set show_affiliate = affiliate_url and affiliate_erid and '://' not in affiliate_erid and ' ' not in affiliate_erid %}
 <div class="row g-4">
     <div class="col-lg-7">
         <div class="card shadow-sm">
@@ -28,6 +29,11 @@
                             <label class="form-label" for="category-filter">Категория</label>
                             <input class="form-control mb-2" id="category-filter" type="search" placeholder="Найти раздел" autocomplete="off">
                             <select class="form-select" id="category" name="category" data-selected="{{ input.category }}"></select>
+                            <div class="form-check mt-2 d-none" id="fashion-box">
+                                <input class="form-check-input" type="checkbox" id="fashion" name="fashion" value="1" {% if input.fashion %}checked{% endif %}>
+                                <label class="form-check-label" for="fashion">Участвую в программе Fashion — 27%</label>
+                                <div class="form-text">Для новых продавцов, принявших договор с 1 октября по 20 декабря 2026, и тех, кто не продавал fashion-товары с 1 сентября по 20 октября 2026. Тип товара должен быть в списке Fashion у Ozon.</div>
+                            </div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="price">Цена продажи, ₽</label>
@@ -35,12 +41,12 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="cost">Себестоимость, ₽</label>
-                            <input class="form-control" id="cost" name="cost" inputmode="decimal" value="{{ input.cost }}">
+                            <input class="form-control" id="cost" name="cost" inputmode="decimal" value="{{ input.cost }}" placeholder="Закупка, доставка до склада, упаковка">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="commission_percent">Комиссия, %</label>
                             <input class="form-control" id="commission_percent" name="commission_percent" inputmode="decimal" value="{{ input.commission_percent }}">
-                            <div class="form-text d-none" id="ozon-low-price">Ставка указана для цены дороже 300 ₽. Для дешёвых товаров у Ozon она другая.</div>
+                            <div class="form-text d-none" id="ozon-low-price">У Ozon до 100 ₽ — 17%, до 300 ₽ — 23%. У части типов товаров 14% и 20%.</div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="logistics">Логистика до покупателя, ₽</label>
@@ -68,20 +74,33 @@
                             <input class="form-control" id="acquiring_percent" name="acquiring_percent" inputmode="decimal" value="{{ input.acquiring_percent }}">
                             <div class="form-text">Сверх комиссии. У площадок нет единой ставки, 1,5% — ориентир.</div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="form-label" for="tax_mode">Налог</label>
                             <select class="form-select" id="tax_mode" name="tax_mode">
-                                <option value="income" {% if input.tax_mode == 'income' %}selected{% endif %}>УСН «доходы», от цены</option>
+                                <option value="income" {% if input.tax_mode == 'income' %}selected{% endif %}>УСН «доходы»</option>
                                 <option value="income_expense" {% if input.tax_mode == 'income_expense' %}selected{% endif %}>УСН «доходы − расходы»</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="form-label" for="tax_percent">Ставка налога, %</label>
                             <input class="form-control" id="tax_percent" name="tax_percent" inputmode="decimal" value="{{ input.tax_percent }}">
                             <div class="form-text" id="tax-hint"></div>
                         </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="vat_percent">НДС на УСН</label>
+                            <select class="form-select" id="vat_percent" name="vat_percent">
+                                {% for rate, label in {'0': 'Не плачу', '5': '5%', '7': '7%'} %}
+                                    <option value="{{ rate }}" {% if input.vat_percent == rate %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">С 2026 года при доходе больше 20 млн ₽. НДС берётся из цены, налог УСН — с цены без НДС.</div>
+                        </div>
                     </div>
-                    <button class="btn btn-primary mt-4" id="download" type="button">Скачать расчёт</button>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button class="btn btn-primary" id="download" type="button">Скачать расчёт</button>
+                        <button class="btn btn-outline-secondary" id="share" type="button">Скопировать ссылку</button>
+                        <span class="align-self-center small text-success d-none" id="share-done">Ссылка скопирована</span>
+                    </div>
                 </form>
             </div>
         </div>
@@ -95,13 +114,28 @@
                     <dt class="col-7">Логистика</dt><dd class="col-5 text-end" data-field="logistics">0,00 ₽</dd>
                     <dt class="col-7">Эквайринг</dt><dd class="col-5 text-end" data-field="acquiring">0,00 ₽</dd>
                     <dt class="col-7">Реклама</dt><dd class="col-5 text-end" data-field="ads">0,00 ₽</dd>
+                    <dt class="col-7">НДС</dt><dd class="col-5 text-end" data-field="vat">0,00 ₽</dd>
                     <dt class="col-7">Налог</dt><dd class="col-5 text-end" data-field="tax">0,00 ₽</dd>
                     <dt class="col-7">Прибыль</dt><dd class="col-5 text-end fw-semibold" data-field="profit">0,00 ₽</dd>
                     <dt class="col-7">Маржа</dt><dd class="col-5 text-end fw-semibold" data-field="margin">0,00 %</dd>
                 </dl>
-                {% if affiliate_erid %}
+                <div class="alert alert-warning small mt-3 mb-0 d-none" id="cost-warning">Укажите себестоимость. Без неё прибыль и маржа сильно завышены.</div>
+
+                <hr>
+                <h3 class="h6">Какую цену ставить</h3>
+                <div class="row g-2 align-items-center mb-2">
+                    <label class="col-7 col-form-label col-form-label-sm" for="target_margin">Нужная маржа, %</label>
+                    <div class="col-5"><input class="form-control form-control-sm text-end" id="target_margin" name="target_margin" inputmode="decimal" value="{{ input.target_margin }}"></div>
+                </div>
+                <dl class="row mb-0">
+                    <dt class="col-7 fw-normal">Цена безубыточности</dt><dd class="col-5 text-end" data-field="breakeven">—</dd>
+                    <dt class="col-7 fw-normal">Цена под маржу</dt><dd class="col-5 text-end fw-semibold" data-field="target_price">—</dd>
+                </dl>
+                <div class="form-text" id="target-hint">При текущей комиссии, логистике, хранении и налоге.</div>
+
+                {% if show_affiliate %}
                     <div class="d-none mt-3" id="affiliate">
-                        <a class="btn btn-outline-primary w-100" href="{{ affiliate_url ~ ('?' in affiliate_url ? '&' : '?') ~ 'erid=' ~ affiliate_erid|url_encode }}" target="_blank" rel="sponsored noopener noreferrer">Посмотреть цену и спрос в ...</a>
+                        <a class="btn btn-outline-primary w-100" id="affiliate-link" href="{{ affiliate_url ~ ('?' in affiliate_url ? '&' : '?') ~ 'erid=' ~ affiliate_erid|url_encode }}" target="_blank" rel="sponsored noopener noreferrer">Проверить спрос и конкурентов{% if affiliate_label %} в {{ affiliate_label }}{% endif %}</a>
                         <div class="text-secondary small mt-1">Реклама.{% if affiliate_advertiser %} {{ affiliate_advertiser }}.{% endif %} erid: {{ affiliate_erid }}</div>
                     </div>
                 {% endif %}
@@ -124,6 +158,10 @@
 }|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
 <script id="rates-data" type="application/json">{{ rates|json_encode|raw }}</script>
 <script src="{{ asset('js/calculator.js') }}"></script>
+
+{% if page.slug is defined %}
+    {% include 'calculator/_category_details.html.twig' %}
+{% endif %}
 
 <section class="mt-5">
     <h2 class="h5 mb-3">Комиссия по разделам</h2>

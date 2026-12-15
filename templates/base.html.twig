@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Калькулятор юнит-экономики Wildberries и Ozon{% endblock %}</title>
     <meta name="description" content="{% block description %}Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу, логистика, хранение, реклама и налог. Результат сразу, расчёт можно скачать.{% endblock %}">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
     <meta name="theme-color" content="#212529">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
@@ -81,5 +81,14 @@
 <main class="container pb-5">
     {% block body %}{% endblock %}
 </main>
+<footer class="border-top bg-white py-4">
+    <div class="container d-flex flex-column flex-md-row gap-2 justify-content-between small text-secondary">
+        <div>Ставки взяты из открытых тарифов площадок. Перед запуском сверьте свой предмет в кабинете продавца.</div>
+        <div class="d-flex gap-3">
+            {% if site_contact_email %}<a class="link-secondary" href="mailto:{{ site_contact_email }}">{{ site_contact_email }}</a>{% endif %}
+            <a class="link-secondary" href="{{ path('privacy') }}">Политика конфиденциальности</a>
+        </div>
+    </div>
+</footer>
 </body>
 </html>

@@ -7,22 +7,41 @@
     var categoryFilter = document.getElementById('category-filter');
     var price = document.getElementById('price');
     var ozonLowPrice = document.getElementById('ozon-low-price');
+    var fashion = document.getElementById('fashion');
+    var fashionBox = document.getElementById('fashion-box');
     var affiliate = document.getElementById('affiliate');
+    var affiliateLink = document.getElementById('affiliate-link');
+    var costWarning = document.getElementById('cost-warning');
     var taxMode = document.getElementById('tax_mode');
     var taxPercent = document.getElementById('tax_percent');
     var taxHint = document.getElementById('tax-hint');
-    var fields = ['price', 'cost', 'commission_percent', 'logistics', 'reverse_logistics', 'buyout_percent', 'storage', 'ads_percent', 'acquiring_percent', 'tax_percent'];
+    var vatPercent = document.getElementById('vat_percent');
+    var targetHint = document.getElementById('target-hint');
+    var shareDone = document.getElementById('share-done');
+    var fields = ['price', 'cost', 'commission_percent', 'logistics', 'reverse_logistics', 'buyout_percent', 'storage', 'ads_percent', 'acquiring_percent', 'tax_percent', 'target_margin'];
     var taxDefaults = {income: 6, income_expense: 15};
     var taxHints = {
-        income: 'Процент от цены продажи.',
-        income_expense: 'Процент от цены за вычетом себестоимости, комиссии, логистики, хранения, рекламы и эквайринга.'
+        income: 'Процент от цены продажи без НДС.',
+        income_expense: 'Процент от цены без НДС за вычетом себестоимости, комиссии, логистики, хранения, рекламы и эквайринга.'
     };
 
-    var OZON_RATE_MIN_PRICE = 300;
+    var METRIKA_ID = 115101312;
+    var OZON_TIERS = [{upTo: 100, percent: 17}, {upTo: 300, percent: 23}];
+    var OZON_FASHION_PERCENT = 27;
+    var OZON_FASHION_CATEGORIES = ['Одежда', 'Обувь', 'Галантерея и аксессуары'];
     var display = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+    // The commission follows the category and the Ozon price tier until the user types their own rate.
+    var commissionTouched = commission.value !== '';
 
     function pretty(value) {
         return String(parseFloat(value)).replace('.', ',');
+    }
+
+    function goal(name) {
+        if (typeof window.ym === 'function') {
+            window.ym(METRIKA_ID, 'reachGoal', name);
+        }
     }
 
     function optionLabel(item) {
@@ -52,17 +71,61 @@
             category.appendChild(option);
         });
         category.dataset.selected = '';
-        if (keepCommission) {
-            render();
-            return;
+        if (!keepCommission) {
+            commissionTouched = false;
         }
         applyCommission();
     }
 
-    function applyCommission() {
+    function isOzon() {
+        return marketplace.value === 'ozon';
+    }
+
+    function isFashionCategory() {
+        return isOzon() && OZON_FASHION_CATEGORIES.indexOf(category.value) !== -1;
+    }
+
+    function categoryPercent() {
         var selected = category.options[category.selectedIndex];
-        if (selected && selected.dataset.percent) {
-            commission.value = pretty(selected.dataset.percent);
+        return selected && selected.dataset.percent ? parseFloat(selected.dataset.percent) : null;
+    }
+
+    function suggestedCommission(forPrice) {
+        var percent = categoryPercent();
+        if (percent === null || !isOzon()) {
+            return percent;
+        }
+        if (isFashionCategory() && fashion.checked) {
+            percent = Math.min(percent, OZON_FASHION_PERCENT);
+        }
+        var value = forPrice === undefined ? amount('price') : forPrice;
+        for (var i = 0; i < OZON_TIERS.length; i++) {
+            if (value > 0 && value <= OZON_TIERS[i].upTo) {
+                return Math.min(percent, OZON_TIERS[i].percent);
+            }
+        }
+
+        return percent;
+    }
+
+    /** Ozon price ranges as [from, to] pairs, the last one open-ended. */
+    function ozonRanges() {
+        var ranges = [];
+        var from = 0;
+        OZON_TIERS.forEach(function (tier) {
+            ranges.push([from, tier.upTo]);
+            from = tier.upTo;
+        });
+        ranges.push([from, Infinity]);
+
+        return ranges;
+    }
+
+    function applyCommission() {
+        fashionBox.classList.toggle('d-none', !isFashionCategory());
+        var suggested = suggestedCommission();
+        if (!commissionTouched && suggested !== null) {
+            commission.value = pretty(suggested);
         }
         render();
     }
@@ -82,16 +145,20 @@
         fields.forEach(function (id) {
             input[id] = amount(id);
         });
+        var vatRate = parseFloat(vatPercent.value) || 0;
+        var vatShare = vatRate / (100 + vatRate);
         var buyout = input.buyout_percent > 0 ? Math.min(input.buyout_percent, 100) : 100;
         var buyoutRate = buyout / 100;
         var logistics = kopecks((input.logistics + input.reverse_logistics * (1 - buyoutRate)) / buyoutRate);
         var commissionSum = kopecks(input.price * input.commission_percent / 100);
         var ads = kopecks(input.price * input.ads_percent / 100);
         var acquiring = kopecks(input.price * input.acquiring_percent / 100);
+        var vat = kopecks(input.price * vatShare);
         var spent = kopecks(input.cost + commissionSum + logistics + input.storage + ads + acquiring);
-        var taxBase = taxMode.value === 'income_expense' ? Math.max(0, input.price - spent) : input.price;
+        var incomeWithoutVat = input.price - vat;
+        var taxBase = taxMode.value === 'income_expense' ? Math.max(0, incomeWithoutVat - spent) : incomeWithoutVat;
         var tax = kopecks(taxBase * input.tax_percent / 100);
-        var profit = kopecks(input.price - spent - tax);
+        var profit = kopecks(input.price - vat - spent - tax);
 
         return {
             input: input,
@@ -100,10 +167,52 @@
             commission: commissionSum,
             acquiring: acquiring,
             ads: ads,
+            vat: vat,
+            vatRate: vatRate,
             tax: tax,
             profit: profit,
-            margin: input.price > 0 ? profit / input.price * 100 : 0
+            margin: input.price > 0 ? profit / input.price * 100 : 0,
+            breakeven: priceFor(input, logistics, vatShare, 0),
+            targetPrice: priceFor(input, logistics, vatShare, input.target_margin / 100)
         };
+    }
+
+    /**
+     * Price at which profit equals the given share of the price, or null if it cannot be reached.
+     * While the Ozon rate follows the price, the answer has to land in the tier whose rate it was computed with.
+     */
+    function priceFor(input, logistics, vatShare, margin) {
+        if (!isOzon() || commissionTouched || categoryPercent() === null) {
+            return priceAtCommission(input, logistics, vatShare, margin, input.commission_percent);
+        }
+        var ranges = ozonRanges();
+        for (var i = 0; i < ranges.length; i++) {
+            var rate = suggestedCommission(ranges[i][1] === Infinity ? ranges[i][0] + 1 : ranges[i][1]);
+            var candidate = priceAtCommission(input, logistics, vatShare, margin, rate);
+            if (candidate !== null && candidate > ranges[i][0] && candidate <= ranges[i][1]) {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /** Percent costs (commission, ads, acquiring, VAT, tax) scale with the price; cost, logistics and storage do not. */
+    function priceAtCommission(input, logistics, vatShare, margin, commissionPercent) {
+        var fixed = input.cost + logistics + input.storage;
+        var percents = (commissionPercent + input.ads_percent + input.acquiring_percent) / 100;
+        var tax = input.tax_percent / 100;
+        var price;
+
+        if (taxMode.value === 'income_expense') {
+            var left = (1 - tax) * (1 - vatShare - percents) - margin;
+            price = left > 0 ? (1 - tax) * fixed / left : null;
+        } else {
+            var rest = 1 - percents - vatShare - tax * (1 - vatShare) - margin;
+            price = rest > 0 ? fixed / rest : null;
+        }
+
+        return price !== null && fixed > 0 ? Math.ceil(price) : null;
     }
 
     function render() {
@@ -114,9 +223,12 @@
             logistics: display.format(result.logistics) + ' ₽',
             acquiring: display.format(result.acquiring) + ' ₽',
             ads: display.format(result.ads) + ' ₽',
+            vat: display.format(result.vat) + ' ₽',
             tax: display.format(result.tax) + ' ₽',
             profit: display.format(result.profit) + ' ₽',
-            margin: display.format(result.margin) + ' %'
+            margin: display.format(result.margin) + ' %',
+            breakeven: result.breakeven !== null ? display.format(result.breakeven) + ' ₽' : '—',
+            target_price: result.targetPrice !== null ? display.format(result.targetPrice) + ' ₽' : '—'
         };
 
         Object.keys(shown).forEach(function (key) {
@@ -128,10 +240,25 @@
             }
         });
 
-        var cheap = result.input.price > 0 && result.input.price <= OZON_RATE_MIN_PRICE;
-        ozonLowPrice.classList.toggle('d-none', !(marketplace.value === 'ozon' && cheap));
+        var priced = result.input.price > 0;
+        var noCost = priced && result.input.cost <= 0;
+        costWarning.classList.toggle('d-none', !noCost);
+        document.querySelector('[data-field="margin"]').classList.toggle('opacity-50', noCost);
+        document.querySelector('[data-field="profit"]').classList.toggle('opacity-50', noCost);
+
+        if (result.input.cost <= 0) {
+            targetHint.textContent = 'Чтобы посчитать цену, укажите себестоимость.';
+        } else if (result.targetPrice === null) {
+            targetHint.textContent = 'Такую маржу не получить: процентные расходы и маржа вместе не меньше 100% цены.';
+        } else {
+            targetHint.textContent = isOzon() && !commissionTouched
+                ? 'Ставка Ozon подобрана под ступень, в которую попадает эта цена.'
+                : 'При текущей комиссии, логистике, хранении и налоге.';
+        }
+
+        ozonLowPrice.classList.toggle('d-none', !(isOzon() && priced && result.input.price <= OZON_TIERS[OZON_TIERS.length - 1].upTo));
         if (affiliate) {
-            affiliate.classList.toggle('d-none', result.input.price <= 0);
+            affiliate.classList.toggle('d-none', !priced);
         }
     }
 
@@ -147,18 +274,26 @@
         return text;
     }
 
-    function download() {
-        var result = calculate();
-        if (result.input.price <= 0) {
+    function validate() {
+        if (amount('price') <= 0) {
             price.setCustomValidity('Укажите цену продажи');
             form.reportValidity();
-            return;
+            return false;
         }
         if (!category.options.length) {
             categoryFilter.setCustomValidity('Ничего не найдено — выберите категорию');
             form.reportValidity();
+            return false;
+        }
+
+        return true;
+    }
+
+    function download() {
+        if (!validate()) {
             return;
         }
+        var result = calculate();
         var input = result.input;
         var rows = [
             ['Маркетплейс', marketplace.options[marketplace.selectedIndex].text],
@@ -176,11 +311,15 @@
             ['Реклама, ₽', csvNumber(result.ads)],
             ['Эквайринг, %', csvNumber(input.acquiring_percent)],
             ['Эквайринг, ₽', csvNumber(result.acquiring)],
+            ['НДС, %', csvNumber(result.vatRate)],
+            ['НДС, ₽', csvNumber(result.vat)],
             ['Налог', taxMode.options[taxMode.selectedIndex].text],
             ['Ставка налога, %', csvNumber(input.tax_percent)],
             ['Налог, ₽', csvNumber(result.tax)],
             ['Прибыль, ₽', csvNumber(result.profit)],
-            ['Маржа, %', csvNumber(result.margin)]
+            ['Маржа, %', csvNumber(result.margin)],
+            ['Цена безубыточности, ₽', result.breakeven !== null ? csvNumber(result.breakeven) : ''],
+            ['Цена под маржу ' + pretty(input.target_margin) + '%, ₽', result.targetPrice !== null ? csvNumber(result.targetPrice) : '']
         ];
         var csv = rows.map(function (row) {
             return row.map(cell).join(';');
@@ -191,6 +330,49 @@
         link.download = 'raschet.csv';
         link.click();
         URL.revokeObjectURL(link.href);
+        goal('download');
+    }
+
+    function shareUrl() {
+        var params = new URLSearchParams();
+        params.set('marketplace', marketplace.value);
+        params.set('category', category.value);
+        fields.forEach(function (id) {
+            var value = document.getElementById(id).value.trim();
+            if (value !== '') {
+                params.set(id, value.replace(',', '.'));
+            }
+        });
+        params.set('tax_mode', taxMode.value);
+        if (vatPercent.value !== '0') {
+            params.set('vat_percent', vatPercent.value);
+        }
+        if (isFashionCategory() && fashion.checked) {
+            params.set('fashion', '1');
+        }
+
+        return location.origin + '/?' + params.toString();
+    }
+
+    function share() {
+        if (!validate()) {
+            return;
+        }
+        var url = shareUrl();
+        var done = function () {
+            shareDone.classList.remove('d-none');
+            setTimeout(function () {
+                shareDone.classList.add('d-none');
+            }, 2500);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(url).then(done, function () {
+                window.prompt('Скопируйте ссылку', url);
+            });
+        } else {
+            window.prompt('Скопируйте ссылку', url);
+        }
+        goal('share');
     }
 
     marketplace.addEventListener('change', function () {
@@ -202,7 +384,17 @@
         categoryFilter.setCustomValidity('');
         fillCategories(true);
     });
-    category.addEventListener('change', applyCommission);
+    category.addEventListener('change', function () {
+        commissionTouched = false;
+        applyCommission();
+    });
+    fashion.addEventListener('change', function () {
+        commissionTouched = false;
+        applyCommission();
+    });
+    commission.addEventListener('input', function () {
+        commissionTouched = commission.value.trim() !== '';
+    });
     taxMode.addEventListener('change', function () {
         var next = taxDefaults[taxMode.value];
         var previous = taxMode.value === 'income' ? taxDefaults.income_expense : taxDefaults.income;
@@ -211,8 +403,9 @@
         }
         render();
     });
+    vatPercent.addEventListener('change', render);
     fields.forEach(function (id) {
-        document.getElementById(id).addEventListener('input', render);
+        document.getElementById(id).addEventListener('input', id === 'price' ? applyCommission : render);
     });
     price.addEventListener('input', function () {
         price.setCustomValidity('');
@@ -221,6 +414,12 @@
         event.preventDefault();
     });
     document.getElementById('download').addEventListener('click', download);
+    document.getElementById('share').addEventListener('click', share);
+    if (affiliateLink) {
+        affiliateLink.addEventListener('click', function () {
+            goal('affiliate_click');
+        });
+    }
 
-    fillCategories(commission.value !== '');
+    fillCategories(commissionTouched);
 })();

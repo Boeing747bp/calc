@@ -4,6 +4,9 @@ twig:
         affiliate_url: '%env(AFFILIATE_URL)%'
         affiliate_erid: '%env(AFFILIATE_ERID)%'
         affiliate_advertiser: '%env(AFFILIATE_ADVERTISER)%'
+        affiliate_label: '%env(AFFILIATE_LABEL)%'
+        site_owner: '%env(SITE_OWNER)%'
+        site_contact_email: '%env(SITE_CONTACT_EMAIL)%'
 
 when@test:
     twig:

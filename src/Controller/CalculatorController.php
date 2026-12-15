@@ -21,6 +21,9 @@ class CalculatorController extends AbstractController
     /** Date of the commission tables shown on the pages. */
     private const RATES_UPDATED = '2026-12-04';
 
+    /** Special USN VAT rates without input VAT deduction. */
+    private const VAT_RATES = ['0', '5', '7'];
+
     #[Route('/', name: 'calculator')]
     public function index(Request $request, CommissionRateRepository $rates, CategoryCatalog $catalog): Response
     {
@@ -33,10 +36,18 @@ class CalculatorController extends AbstractController
             'rates_updated' => self::RATES_UPDATED,
             'page' => [
                 'title' => 'Калькулятор юнит-экономики Wildberries и Ozon',
-                'description' => 'Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу, логистика, хранение, реклама и налог. Результат сразу, расчёт можно скачать.',
+                'description' => 'Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу, логистика, хранение, реклама, налог и НДС. Цена безубыточности и цена под нужную маржу.',
                 'h1' => 'Юнит-экономика товара',
-                'lead' => 'В списке все разделы Wildberries на 4 декабря 2026 и основные категории Ozon с 28 августа 2026. У Wildberries в скобках вилка FBO по предметам раздела: в поле ставится нижняя граница, её можно поднять. У Ozon ставка для цены дороже 300 ₽. Готовый расчёт скачивается файлом на ваш компьютер.',
+                'lead' => 'В списке все разделы Wildberries на 4 декабря 2026 и основные категории Ozon с 28 августа 2026. У Wildberries в скобках вилка FBO по предметам раздела: в поле ставится нижняя граница, её можно поднять. У Ozon ставка зависит от цены: до 100 ₽, до 300 ₽ и дороже. Расчёт можно скачать или отправить ссылкой.',
             ],
+        ]);
+    }
+
+    #[Route('/privacy', name: 'privacy')]
+    public function privacy(): Response
+    {
+        return $this->render('privacy.html.twig', [
+            'canonical' => $this->generateUrl('privacy', [], 0),
         ]);
     }
 
@@ -95,12 +106,13 @@ class CalculatorController extends AbstractController
     private function inputFrom(Request $request): array
     {
         $source = $request->query;
+        $vat = (string) $source->get('vat_percent', '0');
 
         return [
-            'marketplace' => (string) $source->get('marketplace', 'wb'),
+            'marketplace' => $source->get('marketplace') === 'ozon' ? 'ozon' : 'wb',
             'category' => trim((string) $source->get('category', '')),
             'price' => $this->number($source->get('price', '')),
-            'cost' => $this->number($source->get('cost', '0')),
+            'cost' => $this->number($source->get('cost', '')),
             'commission_percent' => $this->number($source->get('commission_percent', '')),
             'logistics' => $this->number($source->get('logistics', '0')),
             'reverse_logistics' => $this->number($source->get('reverse_logistics', '0')),
@@ -110,6 +122,9 @@ class CalculatorController extends AbstractController
             'acquiring_percent' => $this->number($source->get('acquiring_percent', '1.5')),
             'tax_mode' => $source->get('tax_mode') === 'income_expense' ? 'income_expense' : 'income',
             'tax_percent' => $this->number($source->get('tax_percent', '6')),
+            'vat_percent' => in_array($vat, self::VAT_RATES, true) ? $vat : '0',
+            'fashion' => $source->get('fashion') === '1' ? '1' : '',
+            'target_margin' => $this->number($source->get('target_margin', '20')),
         ];
     }
 
@@ -122,7 +137,7 @@ class CalculatorController extends AbstractController
             'marketplace' => $marketplace,
             'category' => $category,
             'price' => '',
-            'cost' => '0',
+            'cost' => '',
             'commission_percent' => '',
             'logistics' => '0',
             'reverse_logistics' => '0',
@@ -132,6 +147,9 @@ class CalculatorController extends AbstractController
             'acquiring_percent' => '1.5',
             'tax_mode' => 'income',
             'tax_percent' => '6',
+            'vat_percent' => '0',
+            'fashion' => '',
+            'target_margin' => '20',
         ];
     }
 
@@ -139,6 +157,6 @@ class CalculatorController extends AbstractController
     {
         $normalized = str_replace([' ', ','], ['', '.'], trim((string) $value));
 
-        return $normalized === '' ? '' : $normalized;
+        return preg_match('/^-?\d+(\.\d+)?$/', $normalized) === 1 ? $normalized : '';
     }
 }
