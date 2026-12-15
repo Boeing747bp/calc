@@ -5,6 +5,7 @@ twig:
         affiliate_erid: '%env(AFFILIATE_ERID)%'
         affiliate_advertiser: '%env(AFFILIATE_ADVERTISER)%'
         affiliate_label: '%env(AFFILIATE_LABEL)%'
+        affiliate_text: '%env(AFFILIATE_TEXT)%'
         site_owner: '%env(SITE_OWNER)%'
         site_contact_email: '%env(SITE_CONTACT_EMAIL)%'
 

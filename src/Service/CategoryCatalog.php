@@ -123,7 +123,57 @@ final class CategoryCatalog
         ];
     }
 
-    private function pretty(string $value): string
+    /**
+     * @param array<string, string|null> $category page of the parent category
+     * @param array<string, string|null> $subject  row of commission_subject
+     *
+     * @return array<string, string|null>
+     */
+    public function subjectPage(array $category, array $subject): array
+    {
+        $label = $category['label'];
+        $name = $subject['name'];
+        $percent = $this->pretty($subject['percent']);
+        $fbs = $subject['percent_fbs'] !== null ? $this->pretty($subject['percent_fbs']) : null;
+
+        if ($category['code'] === 'ozon') {
+            $nested = $subject['subcategory'] && $subject['subcategory'] !== $category['category'];
+            $path = $category['category'].($nested ? ' → '.$subject['subcategory'] : '');
+            $tiers = $subject['percent_100'] !== null && $subject['percent_300'] !== null
+                ? $this->pretty($subject['percent_100']).'% до 100 ₽, '.$this->pretty($subject['percent_300']).'% от 101 до 300 ₽ и '.$percent.'% дороже 300 ₽'
+                : $percent.'%';
+            $lead = 'Комиссия Ozon для типа товара «'.$name.'» ('.$path.') на FBO: '.$tiers.'.'
+                .($fbs !== null && $fbs !== $percent ? ' На FBS при цене выше 300 ₽ — '.$fbs.'%.' : ' На FBS ставка такая же.');
+            $rateLabel = $percent.'%';
+        } else {
+            $lead = 'Комиссия Wildberries для предмета «'.$name.'» из раздела «'.$category['category'].'» — '.$percent.'% на FBO (склад WB)'
+                .($fbs !== null ? ' и '.$fbs.'% на FBS (свой склад).' : '.');
+            $rateLabel = $percent.'%';
+        }
+
+        return [
+            'code' => $category['code'],
+            'urlMarketplace' => $category['urlMarketplace'],
+            'label' => $label,
+            'category' => $category['category'],
+            'categorySlug' => $category['slug'],
+            'subject' => $name,
+            'subcategory' => $subject['subcategory'],
+            'slug' => $category['slug'],
+            'subjectSlug' => $subject['slug'],
+            'percent' => $subject['percent'],
+            'percent_fbs' => $subject['percent_fbs'],
+            'percent_100' => $subject['percent_100'],
+            'percent_300' => $subject['percent_300'],
+            'rateLabel' => $rateLabel,
+            'title' => 'Комиссия '.$label.': '.$name.' — '.$rateLabel,
+            'description' => $lead.' Калькулятор прибыли с учётом логистики, рекламы и налога.',
+            'h1' => 'Комиссия '.$label.': '.$name,
+            'lead' => $lead,
+        ];
+    }
+
+    public function pretty(string $value): string
     {
         $formatted = number_format((float) $value, 2, ',', '');
 

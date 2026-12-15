@@ -1,21 +1,30 @@
+{% set is_subject = page.subjectSlug is defined %}
 {% set pct = page.percent + 0 %}
-{% set pct_max = page.percent_max is not null ? page.percent_max + 0 : pct %}
+{% set pct_max = page.percent_max|default(null) is not null ? page.percent_max + 0 : pct %}
 {% set is_ozon = page.code == 'ozon' %}
 {% set is_fashion = is_ozon and page.category in ['Одежда', 'Обувь', 'Галантерея и аксессуары'] %}
+{% set tier_100 = is_subject and page.percent_100 is not null ? page.percent_100 + 0 : min(17, pct) %}
+{% set tier_300 = is_subject and page.percent_300 is not null ? page.percent_300 + 0 : min(23, pct) %}
 {% set prices = is_ozon ? [90, 250, 1000, 3000] : [500, 1000, 3000] %}
+{% set name = is_subject ? page.subject : page.category %}
 
 <section class="mt-5">
     <div class="card shadow-sm">
         <div class="card-body">
-            <h2 class="h5 mb-3">Сколько заберёт {{ page.label }}: {{ page.category }}</h2>
+            <h2 class="h5 mb-3">Сколько заберёт {{ page.label }}: {{ name }}</h2>
 
-            {% if is_ozon %}
-                <p>Ozon берёт процент со всей цены, а ставка зависит от того, в какую ступень цена попала: до 100 ₽ включительно, от 101 до 300 ₽ и дороже 300 ₽. В категории «{{ page.category }}» для цены дороже 300 ₽ это {{ page.rateLabel }}. Ставка одинаковая на FBO и FBS.</p>
-                {% if is_fashion %}
-                    <p>Если ваш тип товара есть в списке Fashion и вы попали в программу, ставка — 27% до 31 января 2028 года по всем схемам. В калькуляторе для этого есть отметка под выбором категории.</p>
+            {% if is_subject %}
+                <p>{{ page.lead }}</p>
+                {% if not is_ozon %}
+                    <p>Это базовая ставка предмета. В отчёте она бывает ниже: Wildberries вычитает из неё скидки для покупателя и скидку за быструю сборку на FBS.</p>
                 {% endif %}
+            {% elseif is_ozon %}
+                <p>Ozon берёт процент со всей цены, а ставка зависит от того, в какую ступень цена попала: до 100 ₽ включительно, от 101 до 300 ₽ и дороже 300 ₽. В категории «{{ page.category }}» для цены дороже 300 ₽ у большинства типов товаров это {{ page.rateLabel }}. Ставку своего типа смотрите в списке ниже.</p>
             {% else %}
-                <p>У Wildberries ставка задаётся на предмет, а не на весь раздел. В разделе «{{ page.category }}» на FBO она {{ page.rateLabel }}. Точную ставку своего предмета смотрите в кабинете продавца в разделе «Тарифы».</p>
+                <p>У Wildberries ставка задаётся на предмет, а не на весь раздел. В разделе «{{ page.category }}» на FBO она {{ page.rateLabel }}. Ставку своего предмета смотрите в списке ниже.</p>
+            {% endif %}
+            {% if is_fashion %}
+                <p>Если ваш тип товара есть в списке Fashion и вы попали в программу, ставка — 27% до 31 января 2028 года по всем схемам. В калькуляторе для этого есть отметка под выбором категории.</p>
             {% endif %}
 
             <div class="table-responsive">
@@ -30,15 +39,11 @@
                     </thead>
                     <tbody>
                         {% for price in prices %}
-                            {% if is_ozon %}
-                                {% set rate = price <= 100 ? min(17, pct) : (price <= 300 ? min(23, pct) : pct) %}
-                            {% else %}
-                                {% set rate = pct %}
-                            {% endif %}
+                            {% set rate = is_ozon ? (price <= 100 ? tier_100 : (price <= 300 ? tier_300 : pct)) : pct %}
                             {% set fee = price * rate / 100 %}
                             <tr>
                                 <td>{{ price|number_format(0, ',', ' ') }} ₽</td>
-                                <td class="text-end">{{ rate|number_format(1, ',', '')|replace({',0': ''}) }}%</td>
+                                <td class="text-end">{{ rate|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') }}%</td>
                                 <td class="text-end">{{ fee|number_format(2, ',', ' ') }} ₽</td>
                                 <td class="text-end">{{ (price - fee)|number_format(2, ',', ' ') }} ₽</td>
                             </tr>
@@ -46,15 +51,19 @@
                     </tbody>
                 </table>
             </div>
-            {% if not is_ozon and pct_max != pct %}
-                <p class="small text-secondary">В таблице нижняя граница вилки. При ставке {{ pct_max|number_format(1, ',', '')|replace({',0': ''}) }}% с 1 000 ₽ уйдёт {{ (1000 * pct_max / 100)|number_format(2, ',', ' ') }} ₽.</p>
+            {% if not is_subject and not is_ozon and pct_max != pct %}
+                <p class="small text-secondary">В таблице нижняя граница вилки. При ставке {{ pct_max|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') }}% с 1 000 ₽ уйдёт {{ (1000 * pct_max / 100)|number_format(2, ',', ' ') }} ₽.</p>
             {% endif %}
 
             <h3 class="h6 mt-4">Что ещё вычесть из цены</h3>
-            <p class="mb-0">Комиссия — только часть расходов. Дальше идут логистика до покупателя и обратно для невыкупов, хранение, реклама, эквайринг, налог и, если вы платите НДС на УСН, сам НДС. Всё это учитывает калькулятор выше: выберите категорию, впишите цену и себестоимость, и он покажет прибыль, цену безубыточности и цену под нужную маржу.</p>
+            <p class="mb-0">Комиссия — только часть расходов. Дальше идут логистика до покупателя и обратно для невыкупов, хранение, реклама, эквайринг, налог и, если вы платите НДС на УСН, сам НДС. Всё это учитывает калькулятор выше: впишите цену и себестоимость, и он покажет прибыль, цену безубыточности и цену под нужную маржу.</p>
         </div>
     </div>
 </section>
+
+{% if subjects|default([]) is not empty %}
+    {% include 'calculator/_subjects.html.twig' %}
+{% endif %}
 
 <script type="application/ld+json">{{ {
     '@context': 'https://schema.org',
@@ -62,7 +71,9 @@
     mainEntity: [
         {
             '@type': 'Question',
-            name: 'Какая комиссия у ' ~ page.label ~ ' в разделе «' ~ page.category ~ '»?',
+            name: is_subject
+                ? 'Какая комиссия у ' ~ page.label ~ ' для «' ~ page.subject ~ '»?'
+                : 'Какая комиссия у ' ~ page.label ~ ' в разделе «' ~ page.category ~ '»?',
             acceptedAnswer: {'@type': 'Answer', text: page.lead}
         },
         {
@@ -72,3 +83,14 @@
         }
     ]
 }|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% if is_subject %}
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        {'@type': 'ListItem', position: 1, name: 'Калькулятор', item: url('calculator')},
+        {'@type': 'ListItem', position: 2, name: page.label ~ ': ' ~ page.category, item: url('category', {marketplace: page.urlMarketplace, slug: page.categorySlug})},
+        {'@type': 'ListItem', position: 3, name: page.subject, item: canonical}
+    ]
+}|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% endif %}

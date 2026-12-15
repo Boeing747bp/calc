@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\CommissionRateRepository;
+use App\Repository\CommissionSubjectRepository;
 use App\Service\CategoryCatalog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -10,7 +11,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Cache(maxage: 3600, public: true)]
 class CalculatorController extends AbstractController
 {
     private const MARKETPLACES = [
@@ -24,22 +24,27 @@ class CalculatorController extends AbstractController
     /** Special USN VAT rates without input VAT deduction. */
     private const VAT_RATES = ['0', '5', '7'];
 
+    public function __construct(
+        private readonly CommissionRateRepository $rates,
+        private readonly CommissionSubjectRepository $subjects,
+        private readonly CategoryCatalog $catalog,
+    ) {
+    }
+
     #[Route('/', name: 'calculator')]
-    public function index(Request $request, CommissionRateRepository $rates, CategoryCatalog $catalog): Response
+    public function index(Request $request): Response
     {
-        return $this->render('calculator/index.html.twig', [
-            'marketplaces' => self::MARKETPLACES,
-            'rates' => $rates->groupedByMarketplace(),
-            'catalog' => $catalog->grouped(),
-            'input' => $this->inputFrom($request),
-            'canonical' => $this->generateUrl('calculator', [], 0),
-            'rates_updated' => self::RATES_UPDATED,
-            'page' => [
-                'title' => 'Калькулятор юнит-экономики Wildberries и Ozon',
-                'description' => 'Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу, логистика, хранение, реклама, налог и НДС. Цена безубыточности и цена под нужную маржу.',
-                'h1' => 'Юнит-экономика товара',
-                'lead' => 'В списке все разделы Wildberries на 4 декабря 2026 и основные категории Ozon с 28 августа 2026. У Wildberries в скобках вилка FBO по предметам раздела: в поле ставится нижняя граница, её можно поднять. У Ozon ставка зависит от цены: до 100 ₽, до 300 ₽ и дороже. Расчёт можно скачать или отправить ссылкой.',
-            ],
+        $sources = $this->subjects->sources();
+
+        return $this->renderCalculator($this->inputFrom($request), $this->generateUrl('calculator', [], 0), [
+            'title' => 'Калькулятор юнит-экономики Wildberries и Ozon',
+            'description' => 'Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу и предмету, логистика, хранение, реклама, налог и НДС. Цена безубыточности и цена под нужную маржу.',
+            'h1' => 'Юнит-экономика товара',
+            'lead' => sprintf(
+                'В списке все разделы Wildberries%s и основные категории Ozon%s. У Wildberries в скобках вилка FBO по предметам раздела: в поле ставится нижняя граница, её можно поднять. Точная ставка — на странице раздела в списке предметов. У Ozon ставка зависит от цены: до 100 ₽, до 300 ₽ и дороже. Расчёт можно скачать или отправить ссылкой.',
+                $this->dateSuffix($sources['wb']['valid_from'] ?? null, ' на '),
+                $this->dateSuffix($sources['ozon']['valid_from'] ?? null, ' с '),
+            ),
         ]);
     }
 
@@ -52,41 +57,71 @@ class CalculatorController extends AbstractController
     }
 
     #[Route('/{marketplace}/{slug}', name: 'category', requirements: ['marketplace' => 'wildberries|ozon', 'slug' => '[a-z0-9-]+'])]
-    public function category(
-        string $marketplace,
-        string $slug,
-        CommissionRateRepository $rates,
-        CategoryCatalog $catalog,
-    ): Response {
-        $page = $catalog->find($marketplace, $slug);
+    public function category(string $marketplace, string $slug): Response
+    {
+        $page = $this->catalog->find($marketplace, $slug);
         if ($page === null) {
             throw $this->createNotFoundException();
         }
 
-        return $this->render('calculator/index.html.twig', [
-            'marketplaces' => self::MARKETPLACES,
-            'rates' => $rates->groupedByMarketplace(),
-            'catalog' => $catalog->grouped(),
-            'input' => $this->blankInput($page['code'], $page['category']),
-            'canonical' => $this->generateUrl('category', ['marketplace' => $marketplace, 'slug' => $slug], 0),
-            'rates_updated' => self::RATES_UPDATED,
-            'page' => $page,
-        ]);
+        return $this->renderCalculator(
+            $this->blankInput($page['code'], $page['category']),
+            $this->generateUrl('category', ['marketplace' => $marketplace, 'slug' => $slug], 0),
+            $page,
+            ['subjects' => $this->subjects->byCategory($page['code'], $page['category'])],
+        );
+    }
+
+    #[Route('/{marketplace}/{slug}/{subject}', name: 'subject', requirements: ['marketplace' => 'wildberries|ozon', 'slug' => '[a-z0-9-]+', 'subject' => '[a-z0-9-]+'])]
+    public function subject(string $marketplace, string $slug, string $subject): Response
+    {
+        $category = $this->catalog->find($marketplace, $slug);
+        $row = $category !== null ? $this->subjects->find($category['code'], $category['category'], $subject) : null;
+        if ($row === null) {
+            throw $this->createNotFoundException();
+        }
+
+        $page = $this->catalog->subjectPage($category, $row);
+        $siblings = $this->subjects->byCategory($category['code'], $category['category']);
+        if ($row['subcategory'] !== null) {
+            $siblings = array_values(array_filter($siblings, fn (array $item) => $item['subcategory'] === $row['subcategory']));
+        }
+
+        return $this->renderCalculator(
+            $this->blankInput($page['code'], $page['category']),
+            $this->generateUrl('subject', ['marketplace' => $marketplace, 'slug' => $slug, 'subject' => $subject], 0),
+            $page,
+            ['subjects' => $siblings, 'category_page' => $category],
+        );
     }
 
     #[Route('/sitemap.xml', name: 'sitemap')]
-    public function sitemap(CategoryCatalog $catalog): Response
+    #[Cache(maxage: 3600, public: true)]
+    public function sitemap(): Response
     {
         $urls = [$this->generateUrl('calculator', [], 0)];
-        foreach ($catalog->pages() as $page) {
+        $slugs = [];
+        foreach ($this->catalog->pages() as $page) {
             $urls[] = $this->generateUrl('category', [
                 'marketplace' => $page['urlMarketplace'],
                 'slug' => $page['slug'],
             ], 0);
+            $slugs[$page['code']][$page['category']] = [$page['urlMarketplace'], $page['slug']];
+        }
+        foreach ($this->subjects->slugs() as $row) {
+            if (!isset($slugs[$row['marketplace']][$row['category']])) {
+                continue;
+            }
+            [$urlMarketplace, $categorySlug] = $slugs[$row['marketplace']][$row['category']];
+            $urls[] = $this->generateUrl('subject', [
+                'marketplace' => $urlMarketplace,
+                'slug' => $categorySlug,
+                'subject' => $row['slug'],
+            ], 0);
         }
 
         return new Response(
-            $this->renderView('sitemap.xml.twig', ['urls' => $urls, 'lastmod' => self::RATES_UPDATED]),
+            $this->renderView('sitemap.xml.twig', ['urls' => $urls, 'lastmod' => $this->ratesUpdated()]),
             200,
             ['Content-Type' => 'application/xml; charset=UTF-8'],
         );
@@ -98,6 +133,41 @@ class CalculatorController extends AbstractController
         $lines = "User-agent: *\nAllow: /\n\nSitemap: ".$this->generateUrl('sitemap', [], 0)."\n";
 
         return new Response($lines, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /**
+     * @param array<string, string> $input
+     * @param array<string, mixed> $page
+     * @param array<string, mixed> $extra
+     */
+    private function renderCalculator(array $input, string $canonical, array $page, array $extra = []): Response
+    {
+        return $this->render('calculator/index.html.twig', [
+            'marketplaces' => self::MARKETPLACES,
+            'rates' => $this->rates->groupedByMarketplace(),
+            'catalog' => $this->catalog->grouped(),
+            'input' => $input,
+            'canonical' => $canonical,
+            'rates_updated' => $this->ratesUpdated(),
+            'rates_sources' => $this->subjects->sources(),
+            'page' => $page,
+        ] + $extra);
+    }
+
+    private function ratesUpdated(): string
+    {
+        return $this->subjects->lastUpdate() ?? self::RATES_UPDATED;
+    }
+
+    private function dateSuffix(?string $date, string $preposition): string
+    {
+        if ($date === null) {
+            return '';
+        }
+        $months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+        [$year, $month, $day] = array_map('intval', explode('-', $date));
+
+        return $preposition.$day.' '.$months[$month - 1].' '.$year;
     }
 
     /**

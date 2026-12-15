@@ -13,6 +13,12 @@
     <div class="col-lg-7">
         <div class="card shadow-sm">
             <div class="card-body">
+                {% if page.subjectSlug is defined %}
+                    <nav class="small mb-2" aria-label="breadcrumb">
+                        <a href="{{ path('category', {marketplace: page.urlMarketplace, slug: page.categorySlug}) }}">{{ page.label }}: {{ page.category }}</a>
+                        {% if page.subcategory and page.subcategory != page.category %}<span class="text-secondary"> → {{ page.subcategory }}</span>{% endif %}
+                    </nav>
+                {% endif %}
                 <h1 class="h4 mb-3">{{ page.h1 }}</h1>
                 <p class="text-secondary">{{ page.lead }}</p>
                 <form id="calc-form">
@@ -135,7 +141,7 @@
 
                 {% if show_affiliate %}
                     <div class="d-none mt-3" id="affiliate">
-                        <a class="btn btn-outline-primary w-100" id="affiliate-link" href="{{ affiliate_url ~ ('?' in affiliate_url ? '&' : '?') ~ 'erid=' ~ affiliate_erid|url_encode }}" target="_blank" rel="sponsored noopener noreferrer">Проверить спрос и конкурентов{% if affiliate_label %} в {{ affiliate_label }}{% endif %}</a>
+                        <a class="btn btn-outline-primary w-100" id="affiliate-link" href="{{ 'erid=' in affiliate_url ? affiliate_url : affiliate_url ~ ('?' in affiliate_url ? '&' : '?') ~ 'erid=' ~ affiliate_erid|url_encode }}" target="_blank" rel="sponsored noopener noreferrer">{{ affiliate_text ?: 'Открыть расчётный счёт' ~ (affiliate_label ? ' в ' ~ affiliate_label : '') }}</a>
                         <div class="text-secondary small mt-1">Реклама.{% if affiliate_advertiser %} {{ affiliate_advertiser }}.{% endif %} erid: {{ affiliate_erid }}</div>
                     </div>
                 {% endif %}
@@ -157,6 +163,16 @@
     offers: {'@type': 'Offer', price: '0', priceCurrency: 'RUB'}
 }|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
 <script id="rates-data" type="application/json">{{ rates|json_encode|raw }}</script>
+{% if page.subjectSlug is defined %}
+    <script id="subject-data" type="application/json">{{ {
+        marketplace: page.code,
+        category: page.category,
+        name: page.subject,
+        percent: page.percent,
+        percent_100: page.percent_100,
+        percent_300: page.percent_300
+    }|json_encode|raw }}</script>
+{% endif %}
 <script src="{{ asset('js/calculator.js') }}"></script>
 
 {% if page.slug is defined %}

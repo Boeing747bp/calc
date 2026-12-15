@@ -1,5 +1,7 @@
 (function () {
     var rates = JSON.parse(document.getElementById('rates-data').textContent);
+    var subjectData = document.getElementById('subject-data');
+    var subject = subjectData ? JSON.parse(subjectData.textContent) : null;
     var form = document.getElementById('calc-form');
     var marketplace = document.getElementById('marketplace');
     var category = document.getElementById('category');
@@ -85,9 +87,26 @@
         return isOzon() && OZON_FASHION_CATEGORIES.indexOf(category.value) !== -1;
     }
 
+    /** The subject of a subject page, while the form still points at its category. */
+    function activeSubject() {
+        return subject && subject.marketplace === marketplace.value && subject.category === category.value ? subject : null;
+    }
+
     function categoryPercent() {
+        var current = activeSubject();
+        if (current) {
+            return parseFloat(current.percent);
+        }
         var selected = category.options[category.selectedIndex];
         return selected && selected.dataset.percent ? parseFloat(selected.dataset.percent) : null;
+    }
+
+    /** Rates of the cheap Ozon tiers: the subject's own ones or the common 17% and 23%. */
+    function tierPercent(index, percent) {
+        var current = activeSubject();
+        var own = current ? current[index === 0 ? 'percent_100' : 'percent_300'] : null;
+
+        return own !== null && own !== undefined ? parseFloat(own) : Math.min(percent, OZON_TIERS[index].percent);
     }
 
     function suggestedCommission(forPrice) {
@@ -95,13 +114,15 @@
         if (percent === null || !isOzon()) {
             return percent;
         }
-        if (isFashionCategory() && fashion.checked) {
+        var fashionRate = isFashionCategory() && fashion.checked;
+        if (fashionRate) {
             percent = Math.min(percent, OZON_FASHION_PERCENT);
         }
         var value = forPrice === undefined ? amount('price') : forPrice;
         for (var i = 0; i < OZON_TIERS.length; i++) {
             if (value > 0 && value <= OZON_TIERS[i].upTo) {
-                return Math.min(percent, OZON_TIERS[i].percent);
+                var tier = tierPercent(i, percent);
+                return fashionRate ? Math.min(tier, percent) : tier;
             }
         }
 
@@ -418,6 +439,41 @@
     if (affiliateLink) {
         affiliateLink.addEventListener('click', function () {
             goal('affiliate_click');
+        });
+    }
+
+    // Delegated: the field sits after this script in the page, and "search" covers the clear button
+    // of type="search", which fires no "input" in some browsers.
+    document.addEventListener('input', filterSubjects);
+    document.addEventListener('search', filterSubjects);
+
+    function filterSubjects(event) {
+        if (!event.target || event.target.id !== 'subject-filter') {
+            return;
+        }
+        var query = event.target.value.trim().toLowerCase();
+        document.querySelectorAll('#subject-list .subject-group').forEach(function (group) {
+            var visible = 0;
+            group.querySelectorAll('li').forEach(function (item) {
+                var text = item.textContent.toLowerCase();
+                var match = !query || text.indexOf(query) !== -1 || translit(text).indexOf(query) !== -1;
+                item.classList.toggle('d-none', !match);
+                visible += match ? 1 : 0;
+            });
+            group.classList.toggle('d-none', visible === 0);
+        });
+    }
+
+    var TRANSLIT = {
+        а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i',
+        й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't',
+        у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '',
+        э: 'e', ю: 'yu', я: 'ya'
+    };
+
+    function translit(text) {
+        return text.replace(/[а-яё]/g, function (letter) {
+            return TRANSLIT[letter];
         });
     }
 
