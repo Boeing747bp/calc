@@ -1,0 +1,15 @@
+{% if top_categories is defined and top_categories is not empty %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h6">Популярные разделы</h2>
+        <ul class="list-unstyled mb-0 small">
+            {% for item in top_categories %}
+                <li class="mb-2">
+                    <a href="{{ path('category', {marketplace: item.urlMarketplace, slug: item.slug}) }}">{{ item.label }}: {{ item.category }}</a>
+                    <span class="text-secondary"> — {{ item.rateLabel }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}

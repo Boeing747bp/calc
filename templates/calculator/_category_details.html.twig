@@ -20,11 +20,27 @@
     }
 ] %}
 {% if is_ozon %}
+    {% if is_subject %}
+        {% set faq = faq|merge([{
+            'q': 'Одинаковая ли комиссия Ozon для «' ~ page.subject ~ '» при разной цене?',
+            'a': page.percent_100 is not null and page.percent_300 is not null
+                ? 'Нет. Для этого типа товара действуют ' ~ catalog_pretty(page.percent_100) ~ '% до 100 ₽ включительно, ' ~ catalog_pretty(page.percent_300) ~ '% от 101 до 300 ₽ и ' ~ pct|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') ~ '% дороже 300 ₽.'
+                : 'Да, для этого типа товара действует единая ставка ' ~ pct|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') ~ '% при любой цене.'
+        }]) %}
+    {% endif %}
     {% set faq = faq|merge([{
         'q': 'Зависит ли комиссия Ozon от цены товара?',
         'a': 'Да. Комиссия Ozon считается по ступеням цены: до 100 ₽ включительно, от 101 до 300 ₽ и дороже 300 ₽. Для товаров дешевле 300 ₽ ставка может отличаться от базовой — все три ступени есть в таблице выше.'
     }]) %}
 {% else %}
+    {% if is_subject %}
+        {% set faq = faq|merge([{
+            'q': 'Какая комиссия Wildberries для «' ~ page.subject ~ '» на FBS?',
+            'a': page.percent_fbs is not null and page.percent_fbs != page.percent
+                ? 'На FBS (склад продавца) ставка — ' ~ catalog_pretty(page.percent_fbs) ~ '%, на FBO (склад Wildberries) — ' ~ catalog_pretty(page.percent) ~ '%.'
+                : 'И на FBS (склад продавца), и на FBO (склад Wildberries) действует ставка ' ~ catalog_pretty(page.percent) ~ '%.'
+        }]) %}
+    {% endif %}
     {% set faq = faq|merge([{
         'q': 'У Wildberries одна комиссия на весь раздел?',
         'a': 'Нет. У Wildberries ставка задаётся на конкретный предмет, поэтому внутри одного раздела она может отличаться. На этой странице показана ставка выбранного предмета или раздела, а полный список предметов — ниже.'
@@ -38,6 +54,31 @@
 
             {% if is_subject %}
                 <p>{{ page.lead }}</p>
+                {% if stats is defined and stats.count > 1 %}
+                    {% set diff = pct - stats.avg %}
+                    {% set diff_abs = diff < 0 ? -diff : diff %}
+                    {% set diff_text = diff_abs|number_format(1, ',', '') %}
+                    {% set avg_text = stats.avg|number_format(1, ',', '') %}
+                    {% set min_text = stats.min|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') %}
+                    {% set max_text = stats.max|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') %}
+                    {% set n100 = stats.count % 100 %}
+                    {% set n10 = stats.count % 10 %}
+                    {% if page.code == 'ozon' %}
+                        {% set count_word = n100 >= 11 and n100 <= 14 ? 'типов товаров' : (n10 == 1 ? 'тип товара' : (n10 >= 2 and n10 <= 4 ? 'типа товаров' : 'типов товаров')) %}
+                    {% else %}
+                        {% set count_word = n100 >= 11 and n100 <= 14 ? 'предметов' : (n10 == 1 ? 'предмет' : (n10 >= 2 and n10 <= 4 ? 'предмета' : 'предметов')) %}
+                    {% endif %}
+                    <p class="small text-secondary">
+                        В разделе «{{ page.category }}» {{ stats.count }} {{ count_word }}: ставки от {{ min_text }}% до {{ max_text }}%, средняя — {{ avg_text }}%.
+                        {% if diff_abs < 0.05 %}
+                            Ставка «{{ page.subject }}» совпадает со средней по разделу.
+                        {% elseif diff > 0 %}
+                            Ставка «{{ page.subject }}» на {{ diff_text }} п.п. выше средней по разделу.
+                        {% else %}
+                            Ставка «{{ page.subject }}» на {{ diff_text }} п.п. ниже средней по разделу.
+                        {% endif %}
+                    </p>
+                {% endif %}
                 {% if not is_ozon %}
                     <p>Это базовая ставка предмета. В отчёте она бывает ниже: Wildberries вычитает из неё скидки для покупателя и скидку за быструю сборку на FBS.</p>
                 {% endif %}
@@ -93,6 +134,29 @@
         </div>
     </div>
 </section>
+
+{% if guides is defined and guides is not empty %}
+<section class="mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Полезные статьи для селлеров</h2>
+            <div class="row g-2">
+                {% for slug, guide in guides %}
+                    <div class="col-md-6">
+                        <a class="d-block small" href="{{ path('guide', {slug: slug}) }}">{{ guide.title }}</a>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a class="btn btn-outline-primary btn-sm" href="{{ path(page.code == 'ozon' ? 'calculator_ozon' : 'calculator_wb') }}">Калькулятор прибыли на {{ page.label }}</a>
+                {% if is_subject and category_page is defined %}
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ path('category', {marketplace: page.urlMarketplace, slug: page.categorySlug}) }}">Все {{ page.code == 'ozon' ? 'типы товаров' : 'предметы' }} раздела</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
 
 {% if subjects|default([]) is not empty %}
     {% include 'calculator/_subjects.html.twig' %}

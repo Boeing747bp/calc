@@ -97,6 +97,7 @@ class CalculatorController extends AbstractController
     {
         return $this->render('guides/index.html.twig', [
             'guides' => $this->guides->all(),
+            'top_categories' => $this->topCategories(),
             'canonical' => $this->generateUrl('guides', [], 0),
         ]);
     }
@@ -115,6 +116,7 @@ class CalculatorController extends AbstractController
         return $this->render('guides/'.$slug.'.html.twig', [
             'guide' => $guide,
             'guides' => $others,
+            'top_categories' => $this->topCategories(),
             'canonical' => $this->generateUrl('guide', ['slug' => $slug], 0),
         ]);
     }
@@ -131,7 +133,10 @@ class CalculatorController extends AbstractController
             $this->blankInput($page['code'], $page['category']),
             $this->generateUrl('category', ['marketplace' => $marketplace, 'slug' => $slug], 0),
             $page,
-            ['subjects' => $this->subjects->byCategory($page['code'], $page['category'])],
+            [
+                'subjects' => $this->subjects->byCategory($page['code'], $page['category']),
+                'stats' => $this->subjects->categoryStats($page['code'], $page['category']),
+            ],
         );
     }
 
@@ -155,7 +160,11 @@ class CalculatorController extends AbstractController
             $this->blankInput($page['code'], $page['category']),
             $this->generateUrl('subject', ['marketplace' => $marketplace, 'slug' => $slug, 'subject' => $subject], 0),
             $page,
-            ['subjects' => $siblings, 'category_page' => $category],
+            [
+                'subjects' => $siblings,
+                'category_page' => $category,
+                'stats' => $this->subjects->categoryStats($page['code'], $page['category']),
+            ],
         );
     }
 
@@ -230,6 +239,31 @@ class CalculatorController extends AbstractController
     private function ratesUpdated(): string
     {
         return $this->subjects->lastUpdate() ?? self::RATES_UPDATED;
+    }
+
+    /**
+     * Top category pages for internal linking blocks.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function topCategories(): array
+    {
+        $byKey = [];
+        foreach ($this->subjects->topCategories(20) as $row) {
+            $byKey[$row['marketplace'].'|'.$row['category']] = $row['count'];
+        }
+
+        $result = [];
+        foreach ($this->catalog->pages() as $page) {
+            $key = $page['code'].'|'.$page['category'];
+            if (!isset($byKey[$key])) {
+                continue;
+            }
+            $result[] = $page + ['subjects_count' => $byKey[$key]];
+        }
+        usort($result, static fn (array $a, array $b): int => $b['subjects_count'] <=> $a['subjects_count']);
+
+        return array_slice($result, 0, 8);
     }
 
     private function dateSuffix(?string $date, string $preposition): string

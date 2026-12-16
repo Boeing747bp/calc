@@ -43,6 +43,46 @@ final class CommissionSubjectRepository
     }
 
     /**
+     * Rate spread of a category: number of subjects and percent stats.
+     *
+     * @return array{count: int, avg: float, min: float, max: float}
+     */
+    public function categoryStats(string $marketplace, string $category): array
+    {
+        $row = $this->connection->fetchAssociative(
+            'SELECT COUNT(*) AS cnt, AVG(percent) AS avg_percent, MIN(percent) AS min_percent, MAX(percent) AS max_percent
+             FROM commission_subject WHERE marketplace = ? AND category = ?',
+            [$marketplace, $category],
+        );
+
+        return [
+            'count' => (int) ($row['cnt'] ?? 0),
+            'avg' => (float) ($row['avg_percent'] ?? 0),
+            'min' => (float) ($row['min_percent'] ?? 0),
+            'max' => (float) ($row['max_percent'] ?? 0),
+        ];
+    }
+
+    /**
+     * Categories with the most subjects, for internal linking blocks.
+     *
+     * @return list<array{marketplace: string, category: string, count: int}>
+     */
+    public function topCategories(int $limit = 10): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT marketplace, category, COUNT(*) AS cnt FROM commission_subject
+             GROUP BY marketplace, category ORDER BY cnt DESC, category ASC LIMIT '.(int) $limit,
+        );
+
+        return array_map(static fn (array $row): array => [
+            'marketplace' => (string) $row['marketplace'],
+            'category' => (string) $row['category'],
+            'count' => (int) $row['cnt'],
+        ], $rows);
+    }
+
+    /**
      * Subject names that have to be shown with their category or subcategory
      * to keep titles and H1 unique: names and slugs repeated within a marketplace.
      *
