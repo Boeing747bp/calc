@@ -34,7 +34,7 @@ final class UpdateRatesCommand extends Command
         $this
             ->addOption('only', null, InputOption::VALUE_REQUIRED, 'wb or ozon')
             ->addOption('wb-url', null, InputOption::VALUE_REQUIRED, 'Wildberries JSON or CSV URLs instead of WB_RATES_URL')
-            ->addOption('ozon-file', null, InputOption::VALUE_REQUIRED, 'Ozon .xlsx path or URL instead of the discovered one')
+            ->addOption('ozon-file', null, InputOption::VALUE_REQUIRED, 'Ozon .xlsx paths or URLs instead of the discovered one')
             ->addOption('force', null, InputOption::VALUE_NONE, 'Import even if nothing changed or many rows disappeared')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Download and check without writing');
     }
@@ -47,7 +47,7 @@ final class UpdateRatesCommand extends Command
         $failed = false;
 
         if ($only === null || $only === 'wb') {
-            $urls = preg_split('/\s+/', trim($input->getOption('wb-url') ?: $this->wbUrl), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $urls = $this->locations($input->getOption('wb-url') ?: $this->wbUrl);
             $loaded = false;
             foreach ($urls as $position => $url) {
                 if ($position > 0 && isset($this->subjects->sources()['wb'])) {
@@ -63,26 +63,52 @@ final class UpdateRatesCommand extends Command
         }
 
         if ($only === null || $only === 'ozon') {
-            $failed = !$this->importOne($output, 'ozon', function () use ($input, $output) {
-                $location = $input->getOption('ozon-file');
-                if (!$location) {
-                    $location = $this->ozon->discover();
-                    if ($location === null) {
-                        $output->writeln('ozon: the knowledge base page is not reachable, using OZON_RATES_URL');
-                        $location = $this->ozonUrl;
-                    } elseif ($location !== $this->ozonUrl) {
-                        $output->writeln('ozon: found a newer table, consider putting it into OZON_RATES_URL: '.$location);
-                    }
-                }
-                if (!$location) {
-                    throw new \RuntimeException('OZON_RATES_URL is empty.');
-                }
-
-                return $this->ozon->load($location);
-            }, $force, $dryRun) || $failed;
+            $failed = !$this->importOzon($output, $input->getOption('ozon-file'), $force, $dryRun) || $failed;
         }
 
         return $failed ? Command::FAILURE : Command::SUCCESS;
+    }
+
+    private function importOzon(OutputInterface $output, ?string $file, bool $force, bool $dryRun): bool
+    {
+        $locations = $file ? $this->locations($file) : [];
+        if (!$file) {
+            $discovered = $this->ozon->discover();
+            if ($discovered === null) {
+                $output->writeln('ozon: the knowledge base page is not reachable, using OZON_RATES_URL');
+            } else {
+                $locations[] = $discovered;
+            }
+            array_push($locations, ...$this->locations($this->ozonUrl));
+            $locations = array_values(array_unique($locations));
+        }
+        if (!$locations) {
+            $output->writeln('<error>ozon: OZON_RATES_URL is empty.</error>');
+
+            return false;
+        }
+
+        $loaded = false;
+        foreach ($locations as $position => $location) {
+            if ($position > 0 && isset($this->subjects->sources()['ozon'])) {
+                $output->writeln('ozon: keeping the rates already loaded instead of a fallback source');
+                break;
+            }
+            if ($this->importOne($output, 'ozon', fn () => $this->ozon->load($location), $force, $dryRun)) {
+                $loaded = true;
+                break;
+            }
+        }
+
+        return $loaded;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function locations(string $value): array
+    {
+        return preg_split('/\s+/', trim($value), -1, PREG_SPLIT_NO_EMPTY) ?: [];
     }
 
     /**

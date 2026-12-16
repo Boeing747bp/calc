@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\CommissionRateRepository;
 use App\Repository\CommissionSubjectRepository;
 use App\Service\CategoryCatalog;
+use App\Service\GuideCatalog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,6 +29,7 @@ class CalculatorController extends AbstractController
         private readonly CommissionRateRepository $rates,
         private readonly CommissionSubjectRepository $subjects,
         private readonly CategoryCatalog $catalog,
+        private readonly GuideCatalog $guides,
     ) {
     }
 
@@ -53,6 +55,67 @@ class CalculatorController extends AbstractController
     {
         return $this->render('privacy.html.twig', [
             'canonical' => $this->generateUrl('privacy', [], 0),
+        ]);
+    }
+
+    #[Route('/kalkulyator-pribyli-wildberries', name: 'calculator_wb', defaults: ['marketplace' => 'wb'])]
+    #[Route('/kalkulyator-pribyli-ozon', name: 'calculator_ozon', defaults: ['marketplace' => 'ozon'])]
+    public function marketplaceCalculator(string $marketplace): Response
+    {
+        $pages = [
+            'wb' => [
+                'code' => 'wb',
+                'urlMarketplace' => 'wildberries',
+                'label' => 'Wildberries',
+                'category' => '',
+                'title' => 'Калькулятор прибыли на Wildberries — рассчитать юнит-экономику',
+                'description' => 'Калькулятор прибыли на Wildberries: комиссия по предмету, логистика, выкуп, хранение, реклама, эквайринг и налог. Рассчитайте маржу, цену безубыточности и цену под нужную маржу.',
+                'h1' => 'Калькулятор прибыли на Wildberries',
+                'lead' => 'Посчитайте, сколько денег останется с продажи товара на Wildberries после комиссии, логистики, рекламы, эквайринга и налога. В списке — все разделы Wildberries: ставка подставляется автоматически, а точную ставку предмета можно посмотреть на странице раздела.',
+                'landing' => true,
+            ],
+            'ozon' => [
+                'code' => 'ozon',
+                'urlMarketplace' => 'ozon',
+                'label' => 'Ozon',
+                'category' => '',
+                'title' => 'Калькулятор прибыли на Ozon — рассчитать юнит-экономику',
+                'description' => 'Калькулятор прибыли на Ozon: комиссия по категории и типу товара с учётом цены, логистика, хранение, реклама, налог и НДС на УСН. Маржа, безубыточность и цена под цель.',
+                'h1' => 'Калькулятор прибыли на Ozon',
+                'lead' => 'Рассчитайте прибыль и маржу на Ozon: комиссия зависит от категории, типа товара и цены, а логистика, хранение, реклама, эквайринг и налог считаются вместе с ней. Для подходящих категорий доступна отметка Fashion — 27%.',
+                'landing' => true,
+            ],
+        ];
+        $page = $pages[$marketplace];
+        $route = $marketplace === 'wb' ? 'calculator_wb' : 'calculator_ozon';
+
+        return $this->renderCalculator($this->blankInput($marketplace, ''), $this->generateUrl($route, [], 0), $page);
+    }
+
+    #[Route('/guides', name: 'guides')]
+    public function guides(): Response
+    {
+        return $this->render('guides/index.html.twig', [
+            'guides' => $this->guides->all(),
+            'canonical' => $this->generateUrl('guides', [], 0),
+        ]);
+    }
+
+    #[Route('/guides/{slug}', name: 'guide', requirements: ['slug' => '[a-z0-9-]+'])]
+    public function guide(string $slug): Response
+    {
+        $guide = $this->guides->find($slug);
+        if ($guide === null) {
+            throw $this->createNotFoundException();
+        }
+
+        $others = $this->guides->all();
+        unset($others[$slug]);
+
+        return $this->render('guides/'.$slug.'.html.twig', [
+            'guide' => $guide,
+            'guides' => $others,
+            'canonical' => $this->generateUrl('guide', ['slug' => $slug], 0),
         ]);
     }
 
@@ -99,7 +162,15 @@ class CalculatorController extends AbstractController
     #[Cache(maxage: 3600, public: true)]
     public function sitemap(): Response
     {
-        $urls = [$this->generateUrl('calculator', [], 0)];
+        $urls = [
+            $this->generateUrl('calculator', [], 0),
+            $this->generateUrl('calculator_wb', [], 0),
+            $this->generateUrl('calculator_ozon', [], 0),
+            $this->generateUrl('guides', [], 0),
+        ];
+        foreach ($this->guides->all() as $slug => $guide) {
+            $urls[] = $this->generateUrl('guide', ['slug' => $slug], 0);
+        }
         $slugs = [];
         foreach ($this->catalog->pages() as $page) {
             $urls[] = $this->generateUrl('category', [
@@ -150,6 +221,7 @@ class CalculatorController extends AbstractController
             'canonical' => $canonical,
             'rates_updated' => $this->ratesUpdated(),
             'rates_sources' => $this->subjects->sources(),
+            'guides' => $this->guides->all(),
             'page' => $page,
         ] + $extra);
     }

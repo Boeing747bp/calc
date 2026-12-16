@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ guide.title }} — Калькулятор юнит-экономики{% endblock %}
+{% block description %}{{ guide.description }}{% endblock %}
+{% block og_title %}{{ guide.title }}{% endblock %}
+{% block og_description %}{{ guide.description }}{% endblock %}
+{% block twitter_title %}{{ guide.title }}{% endblock %}
+{% block twitter_description %}{{ guide.description }}{% endblock %}
+
+{% block body %}
+<nav class="small mb-3" aria-label="breadcrumb">
+    <a href="{{ path('calculator') }}">Калькулятор</a>
+    <span class="text-secondary" aria-hidden="true"> → </span>
+    <a href="{{ path('guides') }}">Статьи</a>
+    <span class="text-secondary" aria-hidden="true"> → </span>
+    <span aria-current="page">{{ guide.title }}</span>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-9">
+        <article class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-2">{{ guide.h1 }}</h1>
+                <p class="small text-secondary mb-3">Обновлено {{ guide.updated|date('d.m.Y') }} · {{ guide.read }}</p>
+                <p class="lead fs-6">{{ guide.lead }}</p>
+
+                {% block article %}{% endblock %}
+
+                <hr>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <a class="btn btn-primary" href="{{ path('calculator') }}">Открыть калькулятор</a>
+                    <a class="btn btn-outline-secondary" href="{{ path('calculator_wb') }}">Калькулятор Wildberries</a>
+                    <a class="btn btn-outline-secondary" href="{{ path('calculator_ozon') }}">Калькулятор Ozon</a>
+                </div>
+            </div>
+        </article>
+    </div>
+    <div class="col-lg-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6">Другие статьи</h2>
+                <ul class="list-unstyled mb-0 small">
+                    {% for slug, item in guides %}
+                        <li class="mb-2"><a href="{{ path('guide', {slug: slug}) }}">{{ item.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    'headline': guide.h1,
+    'description': guide.description,
+    'inLanguage': 'ru',
+    'datePublished': guide.updated,
+    'dateModified': guide.updated,
+    'mainEntityOfPage': {'@type': 'WebPage', '@id': canonical},
+    'author': {'@type': 'Organization', 'name': 'Калькулятор юнит-экономики', 'url': url('calculator')},
+    'publisher': {'@type': 'Organization', 'name': 'Калькулятор юнит-экономики', 'url': url('calculator')}
+}|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Калькулятор', 'item': url('calculator')},
+        {'@type': 'ListItem', 'position': 2, 'name': 'Статьи', 'item': url('guides')},
+        {'@type': 'ListItem', 'position': 3, 'name': guide.title, 'item': canonical}
+    ]
+}|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% endblock %}

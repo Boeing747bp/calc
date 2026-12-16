@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Статьи и инструкции для селлеров Wildberries и Ozon — Калькулятор юнит-экономики{% endblock %}
+{% block description %}Полезные статьи для продавцов Wildberries и Ozon: как посчитать юнит-экономику, какие расходы учесть, НДС на УСН с 2026 года и сравнение FBO и FBS.{% endblock %}
+{% block og_title %}Статьи и инструкции для селлеров Wildberries и Ozon{% endblock %}
+{% block og_description %}Как считать прибыль, какие расходы учесть и как выбрать схему работы на маркетплейсах.{% endblock %}
+{% block twitter_title %}Статьи для селлеров Wildberries и Ozon{% endblock %}
+{% block twitter_description %}Юнит-экономика, расходы, налоги и FBO/FBS простыми словами.{% endblock %}
+
+{% block body %}
+<nav class="small mb-3" aria-label="breadcrumb">
+    <a href="{{ path('calculator') }}">Калькулятор</a>
+    <span class="text-secondary" aria-hidden="true"> → </span>
+    <span aria-current="page">Статьи</span>
+</nav>
+
+<h1 class="h4 mb-3">Статьи и инструкции для селлеров</h1>
+<p class="text-secondary mb-4">Разбираем, как считать прибыль с продажи на Wildberries и Ozon, какие расходы учитывать в 2026 году, как работает НДС на УСН и чем отличаются схемы FBO и FBS.</p>
+
+<div class="row g-3">
+    {% for slug, guide in guides %}
+        <div class="col-md-6">
+            <a class="card h-100 shadow-sm text-decoration-none text-dark" href="{{ path('guide', {slug: slug}) }}">
+                <div class="card-body">
+                    <h2 class="h6">{{ guide.title }}</h2>
+                    <p class="small text-secondary mb-2">{{ guide.description }}</p>
+                    <span class="small text-secondary">Обновлено {{ guide.updated|date('d.m.Y') }} · {{ guide.read }}</span>
+                </div>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+
+<section class="mt-5">
+    <div class="card shadow-sm">
+        <div class="card-body d-flex flex-wrap gap-2 align-items-center justify-content-between">
+            <div>
+                <h2 class="h6 mb-1">Посчитайте прибыль с продажи</h2>
+                <p class="small text-secondary mb-0">Комиссия, логистика, реклама, налог и НДС — в одном расчёте.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" href="{{ path('calculator_wb') }}">Калькулятор Wildberries</a>
+                <a class="btn btn-outline-primary" href="{{ path('calculator_ozon') }}">Калькулятор Ozon</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Калькулятор', 'item': url('calculator')},
+        {'@type': 'ListItem', 'position': 2, 'name': 'Статьи', 'item': canonical}
+    ]
+}|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% endblock %}

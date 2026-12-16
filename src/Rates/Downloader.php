@@ -20,8 +20,11 @@ final class Downloader
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS => 5,
-            CURLOPT_CONNECTTIMEOUT => 15,
+            CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT => $timeout,
+            // A stalled connection must fail fast: cdn.ozone.ru accepts the connection and sends nothing.
+            CURLOPT_LOW_SPEED_LIMIT => 1000,
+            CURLOPT_LOW_SPEED_TIME => 15,
             CURLOPT_USERAGENT => self::USER_AGENT,
             CURLOPT_HTTPHEADER => ['Accept: */*'],
         ]);
