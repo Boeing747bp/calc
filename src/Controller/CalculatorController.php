@@ -41,7 +41,7 @@ class CalculatorController extends AbstractController
         return $this->renderCalculator($this->inputFrom($request), $this->generateUrl('calculator', [], 0), [
             'title' => 'Калькулятор юнит-экономики Wildberries и Ozon',
             'description' => 'Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу и предмету, логистика, хранение, реклама, налог и НДС. Цена безубыточности и цена под нужную маржу.',
-            'h1' => 'Юнит-экономика товара',
+            'h1' => 'Калькулятор юнит-экономики Wildberries и Ozon',
             'lead' => sprintf(
                 'В списке все разделы Wildberries%s и основные категории Ozon%s. У Wildberries в скобках вилка FBO по предметам раздела: в поле ставится нижняя граница, её можно поднять. Точная ставка — на странице раздела в списке предметов. У Ozon ставка зависит от цены: до 100 ₽, до 300 ₽ и дороже. Расчёт можно скачать или отправить ссылкой.',
                 $this->dateSuffix($sources['wb']['valid_from'] ?? null, ' на '),

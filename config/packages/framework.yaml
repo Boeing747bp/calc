@@ -4,6 +4,9 @@ framework:
 
     session: false
 
+    assets:
+        version_strategy: App\Asset\FilemtimeVersionStrategy
+
     #esi: true
     #fragments: true
 
