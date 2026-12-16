@@ -43,6 +43,32 @@ final class CommissionSubjectRepository
     }
 
     /**
+     * Subject names that have to be shown with their category or subcategory
+     * to keep titles and H1 unique: names and slugs repeated within a marketplace.
+     *
+     * @return array<string, true>
+     */
+    public function ambiguousNames(string $marketplace): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT name FROM commission_subject WHERE marketplace = ? GROUP BY name HAVING COUNT(*) > 1
+             UNION
+             SELECT s.name FROM commission_subject s
+             WHERE s.marketplace = ? AND s.slug IN (
+                 SELECT slug FROM commission_subject WHERE marketplace = ? GROUP BY slug HAVING COUNT(*) > 1
+             )',
+            [$marketplace, $marketplace, $marketplace],
+        );
+
+        $names = [];
+        foreach ($rows as $row) {
+            $names[(string) $row['name']] = true;
+        }
+
+        return $names;
+    }
+
+    /**
      * @return list<array{marketplace: string, category: string, slug: string}>
      */
     public function slugs(): array

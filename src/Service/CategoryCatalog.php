@@ -127,14 +127,21 @@ final class CategoryCatalog
      * @param array<string, string|null> $category page of the parent category
      * @param array<string, string|null> $subject  row of commission_subject
      *
+     * @param bool $disambiguate add the category path when the name or slug is repeated within the marketplace
+     *
      * @return array<string, string|null>
      */
-    public function subjectPage(array $category, array $subject): array
+    public function subjectPage(array $category, array $subject, bool $disambiguate = false): array
     {
         $label = $category['label'];
         $name = $subject['name'];
         $percent = $this->pretty($subject['percent']);
         $fbs = $subject['percent_fbs'] !== null ? $this->pretty($subject['percent_fbs']) : null;
+        $place = $category['category'];
+        if ($subject['subcategory'] && $subject['subcategory'] !== $category['category']) {
+            $place .= ' → '.$subject['subcategory'];
+        }
+        $heading = $disambiguate ? $name.' ('.$place.')' : $name;
 
         if ($category['code'] === 'ozon') {
             $nested = $subject['subcategory'] && $subject['subcategory'] !== $category['category'];
@@ -166,9 +173,9 @@ final class CategoryCatalog
             'percent_100' => $subject['percent_100'],
             'percent_300' => $subject['percent_300'],
             'rateLabel' => $rateLabel,
-            'title' => 'Комиссия '.$label.': '.$name.' — '.$rateLabel,
+            'title' => 'Комиссия '.$label.': '.$heading.' — '.$rateLabel,
             'description' => $lead.' Калькулятор прибыли с учётом логистики, рекламы и налога.',
-            'h1' => 'Комиссия '.$label.': '.$name,
+            'h1' => 'Комиссия '.$label.': '.$heading,
             'lead' => $lead,
         ];
     }

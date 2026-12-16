@@ -144,7 +144,8 @@ class CalculatorController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        $page = $this->catalog->subjectPage($category, $row);
+        $ambiguous = $this->subjects->ambiguousNames($category['code']);
+        $page = $this->catalog->subjectPage($category, $row, isset($ambiguous[$row['name']]));
         $siblings = $this->subjects->byCategory($category['code'], $category['category']);
         if ($row['subcategory'] !== null) {
             $siblings = array_values(array_filter($siblings, fn (array $item) => $item['subcategory'] === $row['subcategory']));
