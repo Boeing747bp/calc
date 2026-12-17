@@ -39,7 +39,7 @@ class CalculatorController extends AbstractController
         $sources = $this->subjects->sources();
 
         return $this->renderCalculator($this->inputFrom($request), $this->generateUrl('calculator', [], 0), [
-            'title' => 'Калькулятор юнит-экономики Wildberries и Ozon',
+            'title' => 'WebNG Калькулятор — юнит-экономика Wildberries и Ozon',
             'description' => 'Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу и предмету, логистика, хранение, реклама, налог и НДС. Цена безубыточности и цена под нужную маржу.',
             'h1' => 'Калькулятор юнит-экономики Wildberries и Ozon',
             'lead' => sprintf(

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ guide.title }} — Калькулятор юнит-экономики{% endblock %}
+{% block title %}{{ guide.title }} — WebNG Калькулятор{% endblock %}
 {% block description %}{{ guide.description }}{% endblock %}
 {% block og_title %}{{ guide.title }}{% endblock %}
 {% block og_description %}{{ guide.description }}{% endblock %}
@@ -59,8 +59,8 @@
     'datePublished': guide.updated,
     'dateModified': guide.updated,
     'mainEntityOfPage': {'@type': 'WebPage', '@id': canonical},
-    'author': {'@type': 'Organization', 'name': 'Калькулятор юнит-экономики', 'url': url('calculator')},
-    'publisher': {'@type': 'Organization', 'name': 'Калькулятор юнит-экономики', 'url': url('calculator')}
+    'author': {'@type': 'Organization', 'name': 'WebNG Калькулятор', 'url': url('calculator')},
+    'publisher': {'@type': 'Organization', 'name': 'WebNG Калькулятор', 'url': url('calculator')}
 }|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
 <script type="application/ld+json">{{ {
     '@context': 'https://schema.org',
