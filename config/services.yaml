@@ -23,5 +23,9 @@ services:
         arguments:
             $publicDir: '%kernel.project_dir%/public'
 
+    App\Service\LlmsTxt:
+        arguments:
+            $siteUrl: '%env(SITE_URL)%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

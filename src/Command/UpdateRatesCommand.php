@@ -6,6 +6,7 @@ use App\Rates\OzonRatesSource;
 use App\Rates\RatesImporter;
 use App\Rates\WbRatesSource;
 use App\Repository\CommissionSubjectRepository;
+use App\Service\LlmsTxt;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -21,10 +22,13 @@ final class UpdateRatesCommand extends Command
         private readonly OzonRatesSource $ozon,
         private readonly RatesImporter $importer,
         private readonly CommissionSubjectRepository $subjects,
+        private readonly LlmsTxt $llms,
         #[Autowire('%env(WB_RATES_URL)%')]
         private readonly string $wbUrl,
         #[Autowire('%env(OZON_RATES_URL)%')]
         private readonly string $ozonUrl,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {
         parent::__construct();
     }
@@ -64,6 +68,16 @@ final class UpdateRatesCommand extends Command
 
         if ($only === null || $only === 'ozon') {
             $failed = !$this->importOzon($output, $input->getOption('ozon-file'), $force, $dryRun) || $failed;
+        }
+
+        if (!$dryRun) {
+            $path = $this->projectDir.'/public/llms.txt';
+            if (file_put_contents($path, $this->llms->build()) === false) {
+                $output->writeln('<error>llms.txt: cannot write '.$path.'</error>');
+                $failed = true;
+            } else {
+                $output->writeln('llms.txt: updated');
+            }
         }
 
         return $failed ? Command::FAILURE : Command::SUCCESS;
