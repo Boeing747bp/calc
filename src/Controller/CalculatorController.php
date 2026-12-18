@@ -39,11 +39,12 @@ class CalculatorController extends AbstractController
         $sources = $this->subjects->sources();
 
         return $this->renderCalculator($this->inputFrom($request), $this->generateUrl('calculator', [], 0), [
+            'type' => 'home',
             'title' => 'WebNG Калькулятор — юнит-экономика Wildberries и Ozon',
-            'description' => 'Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу и предмету, логистика, хранение, реклама, налог и НДС. Цена безубыточности и цена под нужную маржу.',
+            'description' => 'Посчитайте прибыль с одной продажи на Wildberries и Ozon: комиссия по разделу и предмету, логистика, выкуп, реклама, налог и НДС. Сразу видно маржу, цену безубыточности и цену под нужную маржу.',
             'h1' => 'Калькулятор юнит-экономики Wildberries и Ozon',
             'lead' => sprintf(
-                'В списке все разделы Wildberries%s и основные категории Ozon%s. У Wildberries в скобках вилка FBO по предметам раздела: в поле ставится нижняя граница, её можно поднять. Точная ставка — на странице раздела в списке предметов. У Ozon ставка зависит от цены: до 100 ₽, до 300 ₽ и дороже. Расчёт можно скачать или отправить ссылкой.',
+                'Введите цену и себестоимость — увидите, сколько денег останется с одной продажи после комиссии, логистики, рекламы и налога. В списке есть все разделы Wildberries%s и основные категории Ozon%s. Для Wildberries в скобках показана вилка FBO по предметам раздела: в поле подставляется нижняя граница, её можно поднять. Точную ставку своего предмета ищите на странице раздела. Расчёт считается прямо в браузере — его можно скачать в CSV или отправить ссылкой.',
                 $this->dateSuffix($sources['wb']['valid_from'] ?? null, ' на '),
                 $this->dateSuffix($sources['ozon']['valid_from'] ?? null, ' с '),
             ),
@@ -55,6 +56,8 @@ class CalculatorController extends AbstractController
     {
         return $this->render('privacy.html.twig', [
             'canonical' => $this->generateUrl('privacy', [], 0),
+            'page_type' => 'privacy',
+            'page_marketplace' => '',
         ]);
     }
 
@@ -64,25 +67,27 @@ class CalculatorController extends AbstractController
     {
         $pages = [
             'wb' => [
+                'type' => 'marketplace',
                 'code' => 'wb',
                 'urlMarketplace' => 'wildberries',
                 'label' => 'Wildberries',
                 'category' => '',
                 'title' => 'Калькулятор прибыли на Wildberries — рассчитать юнит-экономику',
-                'description' => 'Калькулятор прибыли на Wildberries: комиссия по предмету, логистика, выкуп, хранение, реклама, эквайринг и налог. Рассчитайте маржу, цену безубыточности и цену под нужную маржу.',
+                'description' => 'Рассчитайте прибыль с продажи товара на Wildberries: комиссия по предмету, логистика, выкуп, хранение, реклама, эквайринг и налог. Сразу видно маржу, цену безубыточности и цену под нужную маржу.',
                 'h1' => 'Калькулятор прибыли на Wildberries',
-                'lead' => 'Посчитайте, сколько денег останется с продажи товара на Wildberries после комиссии, логистики, рекламы, эквайринга и налога. В списке — все разделы Wildberries: ставка подставляется автоматически, а точную ставку предмета можно посмотреть на странице раздела.',
+                'lead' => 'Подставьте цену и себестоимость — калькулятор покажет, сколько останется с одной продажи после комиссии, логистики, рекламы, эквайринга и налога. Все разделы Wildberries уже в списке: ставка подтягивается сама, а точную ставку конкретного предмета можно посмотреть на странице раздела.',
                 'landing' => true,
             ],
             'ozon' => [
+                'type' => 'marketplace',
                 'code' => 'ozon',
                 'urlMarketplace' => 'ozon',
                 'label' => 'Ozon',
                 'category' => '',
                 'title' => 'Калькулятор прибыли на Ozon — рассчитать юнит-экономику',
-                'description' => 'Калькулятор прибыли на Ozon: комиссия по категории и типу товара с учётом цены, логистика, хранение, реклама, налог и НДС на УСН. Маржа, безубыточность и цена под цель.',
+                'description' => 'Посчитайте прибыль с продажи на Ozon: комиссия по категории и типу товара с учётом цены, логистика, хранение, реклама, налог и НДС на УСН. Узнайте маржу, безубыточную цену и цену под цель.',
                 'h1' => 'Калькулятор прибыли на Ozon',
-                'lead' => 'Рассчитайте прибыль и маржу на Ozon: комиссия зависит от категории, типа товара и цены, а логистика, хранение, реклама, эквайринг и налог считаются вместе с ней. Для подходящих категорий доступна отметка Fashion — 27%.',
+                'lead' => 'Введите цену и себестоимость, чтобы увидеть чистую прибыль с одной продажи на Ozon. Комиссия зависит от категории, типа товара и цены, а логистика, хранение, реклама, эквайринг и налог считаются вместе с ней. Если подходите под программу Fashion, отметьте это галочкой — ставка станет 27%.',
                 'landing' => true,
             ],
         ];
@@ -99,6 +104,8 @@ class CalculatorController extends AbstractController
             'guides' => $this->guides->all(),
             'top_categories' => $this->topCategories(),
             'canonical' => $this->generateUrl('guides', [], 0),
+            'page_type' => 'guides',
+            'page_marketplace' => '',
         ]);
     }
 
@@ -118,6 +125,8 @@ class CalculatorController extends AbstractController
             'guides' => $others,
             'top_categories' => $this->topCategories(),
             'canonical' => $this->generateUrl('guide', ['slug' => $slug], 0),
+            'page_type' => 'guide',
+            'page_marketplace' => '',
         ]);
     }
 
@@ -233,6 +242,8 @@ class CalculatorController extends AbstractController
             'rates_sources' => $this->subjects->sources(),
             'guides' => $this->guides->all(),
             'page' => $page,
+            'page_type' => $page['type'] ?? 'home',
+            'page_marketplace' => $page['code'] ?? '',
         ] + $extra);
     }
 

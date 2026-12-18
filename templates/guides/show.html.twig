@@ -8,46 +8,86 @@
 {% block twitter_description %}{{ guide.description }}{% endblock %}
 
 {% block body %}
-<nav class="small mb-3" aria-label="breadcrumb">
-    <a href="{{ path('calculator') }}">Калькулятор</a>
-    <span class="text-secondary" aria-hidden="true"> → </span>
-    <a href="{{ path('guides') }}">Статьи</a>
-    <span class="text-secondary" aria-hidden="true"> → </span>
-    <span aria-current="page">{{ guide.title }}</span>
-</nav>
+<section class="guide-header">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+        <a href="{{ path('calculator') }}">Главная</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <a href="{{ path('guides') }}">Статьи</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span aria-current="page">{{ guide.title }}</span>
+    </nav>
+    {% if guide.tag is defined %}
+        <span class="eyebrow">{{ guide.tag }}</span>
+    {% endif %}
+    <h1>{{ guide.h1 }}</h1>
+    <p class="hero-lead">{{ guide.lead }}</p>
+    <span class="guide-meta">
+        <span>Обновлено {{ guide.updated|date('d.m.Y') }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ guide.read }}</span>
+    </span>
+</section>
 
 <div class="row g-4">
-    <div class="col-lg-9">
-        <article class="card shadow-sm">
-            <div class="card-body">
-                <h1 class="h4 mb-2">{{ guide.h1 }}</h1>
-                <p class="small text-secondary mb-3">Обновлено {{ guide.updated|date('d.m.Y') }} · {{ guide.read }}</p>
-                <p class="lead fs-6">{{ guide.lead }}</p>
-
+    <div class="col-lg-8">
+        <article class="card shadow-sm guide-article">
+            <div class="card-body prose">
                 {% block article %}{% endblock %}
-
-                <hr>
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <a class="btn btn-primary" href="{{ path('calculator') }}">Открыть калькулятор</a>
-                    <a class="btn btn-outline-secondary" href="{{ path('calculator_wb') }}">Калькулятор Wildberries</a>
-                    <a class="btn btn-outline-secondary" href="{{ path('calculator_ozon') }}">Калькулятор Ozon</a>
-                </div>
             </div>
         </article>
-    </div>
-    <div class="col-lg-3">
-        <div class="card shadow-sm mb-3">
-            <div class="card-body">
-                <h2 class="h6">Другие статьи</h2>
-                <ul class="list-unstyled mb-0 small">
-                    {% for slug, item in guides %}
-                        <li class="mb-2"><a href="{{ path('guide', {slug: slug}) }}">{{ item.title }}</a></li>
-                    {% endfor %}
-                </ul>
+
+        {% if guide.faq is defined and guide.faq is not empty %}
+            <section class="content-section" id="faq">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h5 mb-3">Частые вопросы по теме</h2>
+                        <div class="faq-grid">
+                            {% for item in guide.faq %}
+                                <div class="faq-item">
+                                    <h3>{{ item.q }}</h3>
+                                    <p>{{ item.a }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="content-section">
+            <div class="card shadow-sm">
+                <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                    <div>
+                        <h2 class="h6 mb-1">Проверьте свой товар в калькуляторе</h2>
+                        <p class="small text-secondary mb-0">Комиссия, логистика, реклама, налог и НДС — результат сразу на экране.</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary" href="{{ path('calculator') }}">Открыть калькулятор</a>
+                        <a class="btn btn-outline-secondary" href="{{ path('calculator_wb') }}">Wildberries</a>
+                        <a class="btn btn-outline-secondary" href="{{ path('calculator_ozon') }}">Ozon</a>
+                    </div>
+                </div>
             </div>
-        </div>
-        {% include 'guides/_popular_categories.html.twig' %}
+        </section>
     </div>
+    <aside class="col-lg-4">
+        <div class="guide-sidebar">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">Другие статьи</h2>
+                    <ul class="list-unstyled mb-0 small">
+                        {% for slug, item in guides %}
+                            <li class="mb-2">
+                                <a href="{{ path('guide', {slug: slug}) }}">{{ item.title }}</a>
+                                {% if item.tag is defined %}<span class="d-block text-secondary" style="font-size: .72rem;">{{ item.tag }}</span>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% include 'guides/_popular_categories.html.twig' %}
+        </div>
+    </aside>
 </div>
 
 <script type="application/ld+json">{{ {
@@ -55,18 +95,47 @@
     '@type': 'Article',
     'headline': guide.h1,
     'description': guide.description,
+    'image': [absolute_url(asset('og.png'))],
     'inLanguage': 'ru',
-    'datePublished': guide.updated,
+    'datePublished': guide.published|default(guide.updated),
     'dateModified': guide.updated,
+    'articleSection': guide.tag|default('Статьи'),
     'mainEntityOfPage': {'@type': 'WebPage', '@id': canonical},
-    'author': {'@type': 'Organization', 'name': 'WebNG Калькулятор', 'url': url('calculator')},
-    'publisher': {'@type': 'Organization', 'name': 'WebNG Калькулятор', 'url': url('calculator')}
+    'url': canonical,
+    'isPartOf': {'@id': url('calculator') ~ '#website'},
+    'author': {
+        '@type': 'Organization',
+        'name': 'WebNG Калькулятор',
+        'url': url('calculator')
+    },
+    'publisher': {
+        '@type': 'Organization',
+        'name': 'WebNG Калькулятор',
+        'url': url('calculator'),
+        'logo': {
+            '@type': 'ImageObject',
+            'url': absolute_url(asset('apple-touch-icon.png')),
+            'width': 180,
+            'height': 180
+        }
+    }
 }|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% if guide.faq is defined and guide.faq is not empty %}
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    'mainEntity': guide.faq|map(item => {
+        '@type': 'Question',
+        'name': item.q,
+        'acceptedAnswer': {'@type': 'Answer', 'text': item.a}
+    })
+}|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% endif %}
 <script type="application/ld+json">{{ {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-        {'@type': 'ListItem', 'position': 1, 'name': 'Калькулятор', 'item': url('calculator')},
+    'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Главная', 'item': url('calculator')},
         {'@type': 'ListItem', 'position': 2, 'name': 'Статьи', 'item': url('guides')},
         {'@type': 'ListItem', 'position': 3, 'name': guide.title, 'item': canonical}
     ]

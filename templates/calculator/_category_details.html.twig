@@ -16,7 +16,7 @@
     },
     {
         'q': 'Какие расходы, кроме комиссии, нужно учесть?',
-        'a': 'Логистику до покупателя и обратную логистику невыкупов, хранение, рекламу, эквайринг, налог УСН и НДС, если вы его платите.'
+        'a': 'Логистику до покупателя и обратно за невыкупы, хранение, рекламу, эквайринг, налог УСН и НДС, если вы его платите. Всё это можно подставить в калькуляторе выше — он покажет прибыль, маржу и цену безубыточности.'
     }
 ] %}
 {% if is_ozon %}
@@ -30,7 +30,7 @@
     {% endif %}
     {% set faq = faq|merge([{
         'q': 'Зависит ли комиссия Ozon от цены товара?',
-        'a': 'Да. Комиссия Ozon считается по ступеням цены: до 100 ₽ включительно, от 101 до 300 ₽ и дороже 300 ₽. Для товаров дешевле 300 ₽ ставка может отличаться от базовой — все три ступени есть в таблице выше.'
+        'a': 'Да. Ozon считает комиссию по ступеням цены: до 100 ₽ включительно, от 101 до 300 ₽ и дороже 300 ₽. Для товаров дешевле 300 ₽ ставка может отличаться от базовой — все три ступени есть в таблице выше.'
     }]) %}
 {% else %}
     {% if is_subject %}
@@ -43,52 +43,58 @@
     {% endif %}
     {% set faq = faq|merge([{
         'q': 'У Wildberries одна комиссия на весь раздел?',
-        'a': 'Нет. У Wildberries ставка задаётся на конкретный предмет, поэтому внутри одного раздела она может отличаться. На этой странице показана ставка выбранного предмета или раздела, а полный список предметов — ниже.'
+        'a': 'Нет. У Wildberries ставка привязана к конкретному предмету, поэтому внутри одного раздела она может отличаться. Здесь показана ставка выбранного предмета или раздела, а полный список предметов — ниже.'
     }]) %}
 {% endif %}
 
-<section class="mt-5">
+<section class="content-section" id="details">
     <div class="card shadow-sm">
         <div class="card-body">
-            <h2 class="h5 mb-3">Сколько заберёт {{ page.label }}: {{ name }}</h2>
+            <h2 class="h5 mb-3">Сколько забирает {{ page.label }}: {{ name }}</h2>
 
-            {% if is_subject %}
-                <p>{{ page.lead }}</p>
-                {% if stats is defined and stats.count > 1 %}
-                    {% set diff = pct - stats.avg %}
-                    {% set diff_abs = diff < 0 ? -diff : diff %}
-                    {% set diff_text = diff_abs|number_format(1, ',', '') %}
-                    {% set avg_text = stats.avg|number_format(1, ',', '') %}
-                    {% set min_text = stats.min|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') %}
-                    {% set max_text = stats.max|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') %}
-                    {% set n100 = stats.count % 100 %}
-                    {% set n10 = stats.count % 10 %}
-                    {% if page.code == 'ozon' %}
-                        {% set count_word = n100 >= 11 and n100 <= 14 ? 'типов товаров' : (n10 == 1 ? 'тип товара' : (n10 >= 2 and n10 <= 4 ? 'типа товаров' : 'типов товаров')) %}
-                    {% else %}
-                        {% set count_word = n100 >= 11 and n100 <= 14 ? 'предметов' : (n10 == 1 ? 'предмет' : (n10 >= 2 and n10 <= 4 ? 'предмета' : 'предметов')) %}
-                    {% endif %}
-                    <p class="small text-secondary">
-                        В разделе «{{ page.category }}» {{ stats.count }} {{ count_word }}: ставки от {{ min_text }}% до {{ max_text }}%, средняя — {{ avg_text }}%.
-                        {% if diff_abs < 0.05 %}
-                            Ставка «{{ page.subject }}» совпадает со средней по разделу.
-                        {% elseif diff > 0 %}
-                            Ставка «{{ page.subject }}» на {{ diff_text }} п.п. выше средней по разделу.
+            <div class="prose">
+                {% if is_subject %}
+                    <p>{{ page.lead }}</p>
+                    {% if stats is defined and stats.count > 1 %}
+                        {% set diff = pct - stats.avg %}
+                        {% set diff_abs = diff < 0 ? -diff : diff %}
+                        {% set diff_text = diff_abs|number_format(1, ',', '') %}
+                        {% set avg_text = stats.avg|number_format(1, ',', '') %}
+                        {% set min_text = stats.min|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') %}
+                        {% set max_text = stats.max|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') %}
+                        {% set n100 = stats.count % 100 %}
+                        {% set n10 = stats.count % 10 %}
+                        {% if page.code == 'ozon' %}
+                            {% set count_word = n100 >= 11 and n100 <= 14 ? 'типов товаров' : (n10 == 1 ? 'тип товара' : (n10 >= 2 and n10 <= 4 ? 'типа товаров' : 'типов товаров')) %}
                         {% else %}
-                            Ставка «{{ page.subject }}» на {{ diff_text }} п.п. ниже средней по разделу.
+                            {% set count_word = n100 >= 11 and n100 <= 14 ? 'предметов' : (n10 == 1 ? 'предмет' : (n10 >= 2 and n10 <= 4 ? 'предмета' : 'предметов')) %}
                         {% endif %}
-                    </p>
+                        <p class="small text-secondary">
+                            В разделе «{{ page.category }}» {{ stats.count }} {{ count_word }}: ставки от {{ min_text }}% до {{ max_text }}%, в среднем — {{ avg_text }}%.
+                            {% if diff_abs < 0.05 %}
+                                Ставка «{{ page.subject }}» на уровне средней по разделу.
+                            {% elseif diff > 0 %}
+                                Ставка «{{ page.subject }}» на {{ diff_text }} п.п. выше средней.
+                            {% else %}
+                                Ставка «{{ page.subject }}» на {{ diff_text }} п.п. ниже средней.
+                            {% endif %}
+                        </p>
+                    {% endif %}
+                    {% if not is_ozon %}
+                        <p>Это базовая ставка предмета. В отчёте она бывает ниже: Wildberries вычитает скидки для покупателя и скидку за быструю сборку на FBS.</p>
+                    {% endif %}
+                {% elseif is_ozon %}
+                    <p>Ozon берёт процент со всей цены, а ставка зависит от ступени: до 100 ₽ включительно, от 101 до 300 ₽ и дороже 300 ₽. В категории «{{ page.category }}» при цене выше 300 ₽ у большинства типов товаров это {{ page.rateLabel }}. Ставку своего типа ищите в списке ниже.</p>
+                {% else %}
+                    <p>У Wildberries ставка привязана к предмету, а не ко всему разделу. В разделе «{{ page.category }}» на FBO она составляет {{ page.rateLabel }}. Ставку своего предмета смотрите в списке ниже.</p>
                 {% endif %}
-                {% if not is_ozon %}
-                    <p>Это базовая ставка предмета. В отчёте она бывает ниже: Wildberries вычитает из неё скидки для покупателя и скидку за быструю сборку на FBS.</p>
-                {% endif %}
-            {% elseif is_ozon %}
-                <p>Ozon берёт процент со всей цены, а ставка зависит от того, в какую ступень цена попала: до 100 ₽ включительно, от 101 до 300 ₽ и дороже 300 ₽. В категории «{{ page.category }}» для цены дороже 300 ₽ у большинства типов товаров это {{ page.rateLabel }}. Ставку своего типа смотрите в списке ниже.</p>
-            {% else %}
-                <p>У Wildberries ставка задаётся на предмет, а не на весь раздел. В разделе «{{ page.category }}» на FBO она {{ page.rateLabel }}. Ставку своего предмета смотрите в списке ниже.</p>
-            {% endif %}
+            </div>
+
             {% if is_fashion %}
-                <p>Если ваш тип товара есть в списке Fashion и вы попали в программу, ставка — 27% до 31 января 2028 года по всем схемам. В калькуляторе для этого есть отметка под выбором категории.</p>
+                <div class="callout my-3">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg>
+                    <div>Если ваш тип товара есть в списке Fashion и вы попали в программу, ставка — 27% до 31 января 2028 года по всем схемам. В калькуляторе для этого есть галочка под выбором категории.</div>
+                </div>
             {% endif %}
 
             <div class="table-responsive">
@@ -116,18 +122,18 @@
                 </table>
             </div>
             {% if not is_subject and not is_ozon and pct_max != pct %}
-                <p class="small text-secondary">В таблице нижняя граница вилки. При ставке {{ pct_max|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') }}% с 1 000 ₽ уйдёт {{ (1000 * pct_max / 100)|number_format(2, ',', ' ') }} ₽.</p>
+                <p class="small text-secondary">В таблице взята нижняя граница вилки. Если ставка вырастет до {{ pct_max|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') }}%, с 1 000 ₽ площадка удержит {{ (1000 * pct_max / 100)|number_format(2, ',', ' ') }} ₽.</p>
             {% endif %}
 
-            <h3 class="h6 mt-4">Что ещё вычесть из цены</h3>
-            <p class="mb-0">Комиссия — только часть расходов. Дальше идут логистика до покупателя и обратно для невыкупов, хранение, реклама, эквайринг, налог и, если вы платите НДС на УСН, сам НДС. Всё это учитывает калькулятор выше: впишите цену и себестоимость, и он покажет прибыль, цену безубыточности и цену под нужную маржу.</p>
+            <h3 class="h6 mt-4">Что ещё вычитается из цены</h3>
+            <p class="text-secondary mb-0">Комиссия — только начало. Дальше идут логистика до покупателя и обратно за невыкупы, хранение, реклама, эквайринг, налог и, если вы платите НДС на УСН, сам НДС. Всё это уже есть в калькуляторе выше: впишите цену и себестоимость — он покажет прибыль, цену безубыточности и цену под нужную маржу.</p>
 
             <h3 class="h6 mt-4">Частые вопросы</h3>
-            <div class="row g-3">
+            <div class="faq-grid faq-grid-2">
                 {% for item in faq %}
-                    <div class="col-md-6">
-                        <h4 class="h6 mb-1">{{ item.q }}</h4>
-                        <p class="small text-secondary mb-0">{{ item.a }}</p>
+                    <div class="faq-item">
+                        <h4>{{ item.q }}</h4>
+                        <p>{{ item.a }}</p>
                     </div>
                 {% endfor %}
             </div>
@@ -136,7 +142,7 @@
 </section>
 
 {% if guides is defined and guides is not empty %}
-<section class="mt-4">
+<section class="content-section">
     <div class="card shadow-sm">
         <div class="card-body">
             <h2 class="h5 mb-3">Полезные статьи для селлеров</h2>
@@ -162,28 +168,28 @@
     {% include 'calculator/_subjects.html.twig' %}
 {% endif %}
 
-<script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-        {% for item in faq %}
-            {{ {'@type': 'Question', 'name': item.q, 'acceptedAnswer': {'@type': 'Answer', 'text': item.a}}|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}{% if not loop.last %},{% endif %}
-        {% endfor %}
-    ]
-}
-</script>
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    'mainEntity': faq|map(item => {
+        '@type': 'Question',
+        'name': item.q,
+        'acceptedAnswer': {'@type': 'Answer', 'text': item.a}
+    })
+}|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
 <script type="application/ld+json">{{ {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: is_subject
+    'itemListElement': is_subject
         ? [
-            {'@type': 'ListItem', 'position': 1, 'name': 'Калькулятор', 'item': url('calculator')},
-            {'@type': 'ListItem', 'position': 2, 'name': page.label ~ ': ' ~ page.category, 'item': url('category', {marketplace: page.urlMarketplace, slug: page.categorySlug})},
-            {'@type': 'ListItem', 'position': 3, 'name': page.subject, 'item': canonical}
+            {'@type': 'ListItem', 'position': 1, 'name': 'Главная', 'item': url('calculator')},
+            {'@type': 'ListItem', 'position': 2, 'name': page.label, 'item': url(page.code == 'ozon' ? 'calculator_ozon' : 'calculator_wb')},
+            {'@type': 'ListItem', 'position': 3, 'name': page.category, 'item': url('category', {marketplace: page.urlMarketplace, slug: page.categorySlug})},
+            {'@type': 'ListItem', 'position': 4, 'name': page.subject, 'item': canonical}
         ]
         : [
-            {'@type': 'ListItem', 'position': 1, 'name': 'Калькулятор', 'item': url('calculator')},
-            {'@type': 'ListItem', 'position': 2, 'name': page.label ~ ': ' ~ page.category, 'item': canonical}
+            {'@type': 'ListItem', 'position': 1, 'name': 'Главная', 'item': url('calculator')},
+            {'@type': 'ListItem', 'position': 2, 'name': page.label, 'item': url(page.code == 'ozon' ? 'calculator_ozon' : 'calculator_wb')},
+            {'@type': 'ListItem', 'position': 3, 'name': page.category, 'item': canonical}
         ]
 }|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>

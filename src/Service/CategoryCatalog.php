@@ -100,14 +100,16 @@ final class CategoryCatalog
         $category = $rate->getCategory();
 
         if ($code === 'wb' && $high !== null && $high !== $low) {
-            $lead = 'Комиссия Wildberries для раздела «'.$category.'» на FBO — от '.$low.'% до '.$high.'%. У предмета внутри раздела ставка своя. В калькуляторе стоит нижняя граница, её можно поднять.';
+            $lead = 'В разделе «'.$category.'» комиссия Wildberries на FBO — от '.$low.'% до '.$high.'%. Ставка зависит от предмета, поэтому в калькуляторе стоит нижняя граница вилки, а точную цифру для своего товара можно посмотреть на странице раздела.';
         } elseif ($code === 'ozon') {
-            $lead = 'Комиссия Ozon для категории «'.$category.'» — '.$low.'% при цене выше 300 ₽. Ставка одинаковая для FBO и FBS. Логистика, хранение, реклама и налог в неё не входят.';
+            $lead = 'Ozon удерживает '.$low.'% с категории «'.$category.'» при цене выше 300 ₽ — на FBO и FBS одинаково. Для цен до 100 ₽ и до 300 ₽ действуют отдельные ступени. Логистика, хранение, реклама и налог в этот процент не входят.';
         } else {
-            $lead = 'Комиссия '.$label.' для раздела «'.$category.'» — '.$range.'.';
+            $lead = 'Комиссия '.$label.' в разделе «'.$category.'» — '.$range.'. Её стоит добавить к остальным расходам: логистике, хранению, рекламе и налогам.';
         }
+        $description = 'Комиссия '.$label.' для категории «'.$category.'» — '.$range.'. Посчитайте прибыль с продажи, маржу и цену безубыточности в калькуляторе.';
 
         return [
+            'type' => 'category',
             'code' => $code,
             'urlMarketplace' => self::URL_NAMES[$code],
             'label' => $label,
@@ -117,7 +119,7 @@ final class CategoryCatalog
             'percent_max' => $rate->getPercentMax(),
             'rateLabel' => $range,
             'title' => 'Комиссия '.$label.': '.$category.' — '.$range,
-            'description' => $lead,
+            'description' => $description,
             'h1' => 'Комиссия '.$label.': '.$category,
             'lead' => $lead,
         ];
@@ -149,16 +151,19 @@ final class CategoryCatalog
             $tiers = $subject['percent_100'] !== null && $subject['percent_300'] !== null
                 ? $this->pretty($subject['percent_100']).'% до 100 ₽, '.$this->pretty($subject['percent_300']).'% от 101 до 300 ₽ и '.$percent.'% дороже 300 ₽'
                 : $percent.'%';
-            $lead = 'Комиссия Ozon для типа товара «'.$name.'» ('.$path.') на FBO: '.$tiers.'.'
-                .($fbs !== null && $fbs !== $percent ? ' На FBS при цене выше 300 ₽ — '.$fbs.'%.' : ' На FBS ставка такая же.');
+            $lead = 'Для типа товара «'.$name.'» ('.$path.') Ozon берёт '.$tiers.'.'
+                .($fbs !== null && $fbs !== $percent ? ' На FBS при цене выше 300 ₽ действует ставка '.$fbs.'%.' : ' На FBS ставка такая же.');
             $rateLabel = $percent.'%';
         } else {
-            $lead = 'Комиссия Wildberries для предмета «'.$name.'» из раздела «'.$category['category'].'» — '.$percent.'% на FBO (склад WB)'
-                .($fbs !== null ? ' и '.$fbs.'% на FBS (свой склад).' : '.');
+            $lead = 'Для предмета «'.$name.'» из раздела «'.$category['category'].'» комиссия Wildberries на FBO — '.$percent.'%'
+                .($fbs !== null ? ', на FBS — '.$fbs.'%.' : '.')
+                .' На FBO товар лежит на складе Wildberries, на FBS вы отправляете его со своего склада.';
             $rateLabel = $percent.'%';
         }
+        $description = 'Комиссия '.$label.' для «'.$name.'» — '.$rateLabel.'. Посчитайте прибыль с продажи с учётом логистики, рекламы и налога в калькуляторе.';
 
         return [
+            'type' => 'subject',
             'code' => $category['code'],
             'urlMarketplace' => $category['urlMarketplace'],
             'label' => $label,
@@ -174,7 +179,7 @@ final class CategoryCatalog
             'percent_300' => $subject['percent_300'],
             'rateLabel' => $rateLabel,
             'title' => 'Комиссия '.$label.': '.$heading.' — '.$rateLabel,
-            'description' => $lead.' Калькулятор прибыли с учётом логистики, рекламы и налога.',
+            'description' => $description,
             'h1' => 'Комиссия '.$label.': '.$heading,
             'lead' => $lead,
         ];

@@ -6,7 +6,7 @@
     <title>{% block title %}WebNG Калькулятор — юнит-экономика Wildberries и Ozon{% endblock %}</title>
     <meta name="description" content="{% block description %}Калькулятор прибыли с продажи на Wildberries и Ozon: комиссия по разделу, логистика, хранение, реклама и налог. Результат сразу, расчёт можно скачать.{% endblock %}">
     <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
-    <meta name="theme-color" content="#f4f5fb">
+    <meta name="theme-color" content="#f4f6fb">
     <meta name="mitgo-verification" content="07350fd6-4454-4b44-a7b1-ecaf798bb7ab" />
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
@@ -25,545 +25,83 @@
     <meta name="twitter:title" content="{% block twitter_title %}WebNG Калькулятор — юнит-экономика Wildberries и Ozon{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}Комиссия, логистика, реклама и налог по разделам Wildberries и Ozon.{% endblock %}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <style>
-        :root {
-            --ink: #1e2235;
-            --muted: #667085;
-            --line: #e6e8f0;
-            --accent: #3c4a66;
-            --accent-dark: #2c374e;
-            --accent-soft: #eef1f6;
-            --radius: 18px;
-            --shadow-card: 0 1px 2px rgba(22, 25, 60, .04), 0 10px 28px -14px rgba(22, 25, 60, .16);
-            --shadow-card-hover: 0 2px 4px rgba(22, 25, 60, .05), 0 16px 34px -14px rgba(22, 25, 60, .22);
-            --bs-body-bg: #f4f5fb;
-            --bs-body-color: #1e2235;
-            --bs-secondary-rgb: 102, 112, 133;
-            --bs-border-color: #e6e8f0;
-            --bs-link-color: #3c4a66;
-            --bs-link-color-rgb: 60, 74, 102;
-            --bs-link-hover-color: #2c374e;
-            --bs-link-hover-color-rgb: 44, 55, 78;
-        }
-        body {
-            min-height: 100vh;
-            color: var(--ink);
-            background:
-                radial-gradient(60rem 28rem at 8% -6%, rgba(60, 74, 102, .08), transparent 60%),
-                radial-gradient(48rem 24rem at 100% 0%, rgba(148, 163, 184, .10), transparent 55%),
-                #f4f5fb;
-            background-attachment: fixed;
-            -webkit-font-smoothing: antialiased;
-        }
-        ::selection {
-            background: rgba(60, 74, 102, .16);
-        }
-        a {
-            text-underline-offset: .18em;
-            text-decoration-thickness: 1px;
-            text-decoration-color: rgba(60, 74, 102, .32);
-        }
-        a:hover {
-            text-decoration-color: currentColor;
-        }
-        h1, h2, h3, h4, .h4, .h5, .h6 {
-            letter-spacing: -.015em;
-        }
-        hr {
-            opacity: 1;
-            border-top-color: var(--line);
-        }
-        .site-nav {
-            padding-top: .55rem;
-            padding-bottom: .55rem;
-            background: rgba(255, 255, 255, .84);
-            -webkit-backdrop-filter: saturate(180%) blur(14px);
-            backdrop-filter: saturate(180%) blur(14px);
-            border-bottom: 1px solid rgba(230, 232, 240, .9);
-        }
-        .site-nav .navbar-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: .55rem;
-            margin-right: 1rem;
-            font-size: 1.05rem;
-            font-weight: 700;
-            letter-spacing: -.02em;
-            color: var(--ink);
-        }
-        .brand-mark {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex: none;
-            width: 2rem;
-            height: 2rem;
-            border-radius: .62rem;
-            color: #fff;
-            background: linear-gradient(135deg, #5a6782, #3c4a66 55%, #2c374e);
-            box-shadow: 0 5px 12px -7px rgba(44, 55, 78, .55);
-        }
-        .brand-sub {
-            color: var(--muted);
-            font-weight: 500;
-        }
-        .site-nav .nav-link {
-            padding: .35rem .75rem;
-            border-radius: 999px;
-            color: var(--muted);
-            font-weight: 500;
-            transition: color .15s ease, background-color .15s ease;
-        }
-        .site-nav .nav-link:hover,
-        .site-nav .nav-link.is-active {
-            color: var(--accent-dark);
-            background: var(--accent-soft);
-        }
-        .card {
-            --bs-card-border-color: rgba(230, 232, 240, .9);
-            --bs-card-border-radius: var(--radius);
-            --bs-card-inner-border-radius: calc(var(--radius) - 1px);
-            --bs-card-spacer-y: 1.4rem;
-            --bs-card-spacer-x: 1.5rem;
-            background: rgba(255, 255, 255, .94);
-            box-shadow: var(--shadow-card);
-        }
-        .card.shadow-sm {
-            box-shadow: var(--shadow-card) !important;
-        }
-        a.card {
-            color: var(--ink);
-            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-        }
-        a.card:hover {
-            transform: translateY(-2px);
-            border-color: #dde2ec;
-            box-shadow: var(--shadow-card-hover) !important;
-        }
-        .btn {
-            --bs-btn-border-radius: .7rem;
-            --bs-btn-padding-x: 1.05rem;
-            --bs-btn-padding-y: .55rem;
-            font-weight: 500;
-        }
-        .btn-sm {
-            --bs-btn-border-radius: .55rem;
-            --bs-btn-padding-x: .75rem;
-            --bs-btn-padding-y: .35rem;
-        }
-        .btn-primary {
-            --bs-btn-color: #fff;
-            --bs-btn-bg: var(--accent);
-            --bs-btn-border-color: var(--accent);
-            --bs-btn-hover-color: #fff;
-            --bs-btn-hover-bg: var(--accent-dark);
-            --bs-btn-hover-border-color: var(--accent-dark);
-            --bs-btn-active-color: #fff;
-            --bs-btn-active-bg: #222a39;
-            --bs-btn-active-border-color: #222a39;
-            --bs-btn-disabled-color: #fff;
-            --bs-btn-disabled-bg: var(--accent);
-            --bs-btn-disabled-border-color: var(--accent);
-            --bs-btn-focus-shadow-rgb: 60, 74, 102;
-            box-shadow: 0 4px 10px -7px rgba(44, 55, 78, .55);
-        }
-        .btn-outline-primary {
-            --bs-btn-color: var(--accent);
-            --bs-btn-border-color: #cfd6e2;
-            --bs-btn-hover-color: var(--accent-dark);
-            --bs-btn-hover-bg: var(--accent-soft);
-            --bs-btn-hover-border-color: #b6c1d3;
-            --bs-btn-active-color: var(--accent-dark);
-            --bs-btn-active-bg: #dfe5ee;
-            --bs-btn-active-border-color: #b6c1d3;
-            --bs-btn-focus-shadow-rgb: 60, 74, 102;
-        }
-        .btn-outline-secondary {
-            --bs-btn-color: #4b5563;
-            --bs-btn-border-color: #d6d9e6;
-            --bs-btn-hover-color: var(--ink);
-            --bs-btn-hover-bg: #f1f2f8;
-            --bs-btn-hover-border-color: #cdd0e0;
-            --bs-btn-active-color: var(--ink);
-            --bs-btn-active-bg: #e9eaf3;
-            --bs-btn-active-border-color: #cdd0e0;
-            --bs-btn-focus-shadow-rgb: 148, 163, 184;
-        }
-        .form-label {
-            margin-bottom: .35rem;
-            font-size: .875rem;
-            font-weight: 500;
-            color: #3f4459;
-        }
-        .form-control,
-        .form-select {
-            padding: .55rem .8rem;
-            border-color: #dfe2ee;
-            border-radius: .7rem;
-            color: var(--ink);
-            background-color: #fff;
-            transition: border-color .15s ease, box-shadow .15s ease;
-        }
-        .form-control-sm {
-            padding: .35rem .6rem;
-            border-radius: .55rem;
-        }
-        .form-control:hover,
-        .form-select:hover {
-            border-color: #cfd3e6;
-        }
-        .form-control:focus,
-        .form-select:focus {
-            border-color: rgba(60, 74, 102, .5);
-            box-shadow: 0 0 0 .22rem rgba(60, 74, 102, .12);
-        }
-        .form-control::placeholder {
-            color: #a0a6b8;
-        }
-        .form-text {
-            margin-top: .35rem;
-            color: #7b8196;
-            font-size: .78rem;
-        }
-        .form-check-label {
-            font-size: .9rem;
-        }
-        .form-check-input {
-            border-color: #cfd3e6;
-        }
-        .form-check-input:checked {
-            background-color: var(--accent);
-            border-color: var(--accent);
-        }
-        .form-check-input:focus {
-            border-color: rgba(60, 74, 102, .5);
-            box-shadow: 0 0 0 .22rem rgba(60, 74, 102, .12);
-        }
-        nav[aria-label="breadcrumb"] a {
-            color: var(--muted);
-            text-decoration: none;
-        }
-        nav[aria-label="breadcrumb"] a:hover {
-            color: var(--accent-dark);
-        }
-        nav[aria-label="breadcrumb"] [aria-current="page"] {
-            color: var(--ink);
-        }
-        .result-badge {
-            padding: .25rem .65rem;
-            border-radius: 999px;
-            background: var(--accent-soft);
-            color: var(--accent-dark);
-            font-size: .72rem;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-        .result-summary {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: .75rem;
-            margin-bottom: 1rem;
-        }
-        .result-tile {
-            display: flex;
-            flex-direction: column;
-            gap: .2rem;
-            padding: .85rem 1rem;
-            border: 1px solid #e5e9f1;
-            border-radius: 14px;
-            background: linear-gradient(180deg, #fbfcfe, #f4f6fa);
-        }
-        .result-label {
-            color: var(--muted);
-            font-size: .78rem;
-        }
-        .result-value {
-            display: block;
-            color: var(--ink);
-            font-size: clamp(1.2rem, 2.1vw, 1.5rem);
-            font-weight: 700;
-            line-height: 1.15;
-            letter-spacing: -.02em;
-            font-variant-numeric: tabular-nums;
-            overflow-wrap: anywhere;
-        }
-        .result-breakdown {
-            font-size: .92rem;
-        }
-        .result-breakdown dt,
-        .result-breakdown dd {
-            padding-top: .42rem;
-            padding-bottom: .42rem;
-            margin-bottom: 0;
-        }
-        .result-breakdown dt {
-            color: #4b5165;
-            font-weight: 400;
-        }
-        .result-breakdown dd {
-            color: var(--ink);
-            font-weight: 500;
-            font-variant-numeric: tabular-nums;
-        }
-        .result-breakdown dt:not(:last-of-type),
-        .result-breakdown dd:not(:last-of-type) {
-            border-bottom: 1px dashed #eceef5;
-        }
-        .price-box {
-            padding: .4rem .85rem;
-            border: 1px solid #e6eaf2;
-            border-radius: 12px;
-            background: #f7f9fc;
-        }
-        .price-box dt,
-        .price-box dd {
-            padding-top: .3rem;
-            padding-bottom: .3rem;
-        }
-        .alert-warning {
-            border-color: #fde8c2;
-            border-radius: 12px;
-            background: #fff8eb;
-            color: #7a5200;
-        }
-        @media (min-width: 992px) {
-            .result-card {
-                position: sticky;
-                top: 5rem;
+    <link href="{{ asset('css/app.css') }}" rel="stylesheet">
+    <script type="application/ld+json">{{ {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'WebSite',
+                '@id': url('calculator') ~ '#website',
+                'name': 'WebNG Калькулятор',
+                'alternateName': 'Калькулятор юнит-экономики Wildberries и Ozon',
+                'url': url('calculator'),
+                'inLanguage': 'ru',
+                'publisher': {'@id': url('calculator') ~ '#organization'}
+            },
+            {
+                '@type': 'Organization',
+                '@id': url('calculator') ~ '#organization',
+                'name': 'WebNG Калькулятор',
+                'url': url('calculator'),
+                'logo': {
+                    '@type': 'ImageObject',
+                    'url': absolute_url(asset('apple-touch-icon.png')),
+                    'width': 180,
+                    'height': 180
+                }
             }
-        }
-        .category-board {
-            display: flex;
-            flex-wrap: wrap;
-            gap: .5rem;
-        }
-        .category-chip {
-            display: inline-flex;
-            align-items: baseline;
-            gap: .45rem;
-            padding: .42rem .8rem;
-            border: 1px solid #e6e8f2;
-            border-radius: 999px;
-            background: #fff;
-            color: var(--ink);
-            text-decoration: none;
-            font-size: .875rem;
-            line-height: 1.2;
-            transition: border-color .15s ease, background-color .15s ease, color .15s ease, transform .15s ease;
-        }
-        .category-chip:hover {
-            border-color: #c8d0de;
-            background: var(--accent-soft);
-            color: var(--accent-dark);
-            transform: translateY(-1px);
-        }
-        .category-chip .rate {
-            color: var(--muted);
-            font-size: .75rem;
-            white-space: nowrap;
-        }
-        .category-chip:hover .rate {
-            color: var(--accent);
-        }
-        .category-chip.is-active {
-            border-color: transparent;
-            background: linear-gradient(135deg, #46546f, #2f3b52);
-            color: #fff;
-            box-shadow: 0 6px 14px -9px rgba(44, 55, 78, .55);
-        }
-        .category-chip.is-active .rate {
-            color: rgba(255, 255, 255, .78);
-        }
-        #subject-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-            column-gap: 1.25rem;
-            align-items: start;
-        }
-        .subject-group,
-        .subject-list {
-            display: contents;
-        }
-        .subject-group-title {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: .4rem .55rem;
-            grid-column: 1 / -1;
-            margin: 1.15rem 0 .3rem;
-            padding: .45rem .8rem;
-            border: 1px solid #e4e9f2;
-            border-radius: .7rem;
-            background: #f3f5fa;
-            color: var(--ink);
-            font-size: .92rem;
-            font-weight: 600;
-            letter-spacing: -.01em;
-            line-height: 1.3;
-        }
-        .subject-group-title::before {
-            content: "";
-            flex: none;
-            width: .22rem;
-            height: 1.05em;
-            border-radius: 999px;
-            background: var(--accent);
-        }
-        .subject-group-title .subject-group-tag {
-            padding: .12rem .5rem;
-            border-radius: 999px;
-            background: #e3e9f2;
-            color: var(--accent-dark);
-            font-size: .67rem;
-            font-weight: 600;
-            letter-spacing: .02em;
-            white-space: nowrap;
-        }
-        .subject-group:first-child .subject-group-title {
-            margin-top: 0;
-        }
-        .subject-list li {
-            min-width: 0;
-        }
-        .subject-list a {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: .75rem;
-            margin: 0 -.5rem;
-            padding: .3rem .5rem;
-            border-radius: .5rem;
-            color: #2f3650;
-            font-size: .9rem;
-            line-height: 1.35;
-            text-decoration: none;
-            transition: background-color .12s ease, color .12s ease;
-        }
-        .subject-list a:hover {
-            background: var(--accent-soft);
-            color: var(--accent-dark);
-        }
-        .subject-list a:hover span:first-child {
-            text-decoration: underline;
-        }
-        .subject-list a > span:last-child {
-            flex: none;
-            font-size: .78rem;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
-        .subject-list a.fw-semibold {
-            background: var(--accent-soft);
-            color: var(--accent-dark);
-        }
-        .table {
-            --bs-table-color: var(--ink);
-            --bs-table-border-color: #eceef5;
-        }
-        .table thead th {
-            border-bottom-color: #dfe2ee;
-            color: var(--muted);
-            font-size: .75rem;
-            font-weight: 600;
-            letter-spacing: .04em;
-            text-transform: uppercase;
-        }
-        .table.table-sm > :not(caption) > * > * {
-            padding: .5rem .5rem;
-        }
-        .site-footer {
-            border-top: 1px solid var(--line);
-            background: rgba(255, 255, 255, .72);
-            color: var(--muted);
-        }
-        .site-footer a {
-            color: var(--muted);
-            text-decoration: none;
-        }
-        .site-footer a:hover {
-            color: var(--accent-dark);
-        }
-        .cookie-consent {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 1050;
-            padding: .75rem 1rem;
-            background: rgba(255, 255, 255, .96);
-            -webkit-backdrop-filter: saturate(180%) blur(14px);
-            backdrop-filter: saturate(180%) blur(14px);
-            border-top: 1px solid var(--line);
-            box-shadow: 0 -10px 28px -18px rgba(22, 25, 60, .28);
-        }
-        .cookie-consent[hidden] {
-            display: none !important;
-        }
-        .cookie-consent__inner {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: .75rem 1.25rem;
-            max-width: 1320px;
-            margin: 0 auto;
-        }
-        .cookie-consent__text {
-            flex: 1 1 28rem;
-            margin: 0;
-            color: #4b5165;
-            font-size: .85rem;
-            line-height: 1.45;
-        }
-        .cookie-consent__text a {
-            color: var(--accent-dark);
-        }
-    </style>
-    <script type="application/ld+json">
-        {
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            "@id": "https://calc.webng.pro/#website",
-            "name": "WebNG Калькулятор",
-            "alternateName": "Калькулятор юнит-экономики Wildberries и Ozon",
-            "url": "https://calc.webng.pro/"
-        }
-    </script>
+        ]
+    }|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
     {% include 'parts/metrica/yandex.html.twig' %}
 </head>
-{% set route = app.request.attributes.get('_route') %}
-<body>
-<nav class="navbar site-nav sticky-top mb-4">
+{% set page_type = page_type|default('other') %}
+{% set page_marketplace = page_marketplace|default('') %}
+{% set nav_wb = page_marketplace == 'wb' and page_type in ['marketplace', 'category', 'subject'] %}
+{% set nav_ozon = page_marketplace == 'ozon' and page_type in ['marketplace', 'category', 'subject'] %}
+<body data-page-type="{{ page_type }}" data-marketplace="{{ page_marketplace }}">
+<nav class="navbar site-nav sticky-top mb-4" aria-label="Основная навигация">
     <div class="container flex-wrap gap-2">
         <a class="navbar-brand" href="{{ path('calculator') }}">
             <span class="brand-mark" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <rect x="5" y="3" width="14" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/>
-                    <rect x="8.5" y="6.5" width="7" height="3" rx="1" fill="currentColor"/>
-                    <circle cx="9.5" cy="13" r="1" fill="currentColor"/>
-                    <circle cx="12" cy="13" r="1" fill="currentColor"/>
-                    <circle cx="14.5" cy="13" r="1" fill="currentColor"/>
-                    <circle cx="9.5" cy="16.5" r="1" fill="currentColor"/>
-                    <circle cx="12" cy="16.5" r="1" fill="currentColor"/>
-                    <circle cx="14.5" cy="16.5" r="1" fill="currentColor"/>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="3" width="14" height="18" rx="3"/>
+                    <rect x="8.5" y="6.5" width="7" height="3" rx="1" fill="currentColor" stroke="none"/>
+                    <circle cx="9.5" cy="13" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="12" cy="13" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="14.5" cy="13" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="9.5" cy="16.5" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="14.5" cy="16.5" r="1" fill="currentColor" stroke="none"/>
                 </svg>
             </span>
             <span>WebNG <span class="brand-sub">Калькулятор</span></span>
         </a>
-        <div class="navbar-nav flex-row flex-wrap align-items-center gap-1 small">
-            <a class="nav-link{{ route in ['calculator', 'category', 'subject'] ? ' is-active' }}" href="{{ path('calculator') }}">Калькулятор</a>
-            <a class="nav-link{{ route == 'calculator_wb' ? ' is-active' }}" href="{{ path('calculator_wb') }}">Wildberries</a>
-            <a class="nav-link{{ route == 'calculator_ozon' ? ' is-active' }}" href="{{ path('calculator_ozon') }}">Ozon</a>
-            <a class="nav-link{{ route in ['guides', 'guide'] ? ' is-active' }}" href="{{ path('guides') }}">Статьи</a>
+        <div class="navbar-nav flex-row flex-wrap align-items-center small">
+            <a class="nav-link{{ page_type == 'home' ? ' is-active' }}" href="{{ path('calculator') }}"{% if page_type == 'home' %} aria-current="page"{% endif %}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>
+                Калькулятор
+            </a>
+            <a class="nav-link{{ nav_wb ? ' is-active' }}" href="{{ path('calculator_wb') }}"{% if nav_wb %} aria-current="page"{% endif %}>
+                <span class="nav-dot" aria-hidden="true"></span>
+                Wildberries
+            </a>
+            <a class="nav-link{{ nav_ozon ? ' is-active' }}" href="{{ path('calculator_ozon') }}"{% if nav_ozon %} aria-current="page"{% endif %}>
+                <span class="nav-dot" aria-hidden="true"></span>
+                Ozon
+            </a>
+            <a class="nav-link{{ page_type in ['guides', 'guide'] ? ' is-active' }}" href="{{ path('guides') }}"{% if page_type in ['guides', 'guide'] %} aria-current="page"{% endif %}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+                Статьи
+            </a>
         </div>
     </div>
 </nav>
-<main class="container pb-5">
+<main class="container pb-5" id="main">
     {% block body %}{% endblock %}
 </main>
-<footer class="site-footer py-4">
+<footer class="site-footer py-4 mt-2">
     <div class="container d-flex flex-column flex-md-row gap-2 justify-content-between small text-secondary">
-        <div>Ставки взяты из открытых тарифов площадок. Перед запуском сверьте свой предмет в кабинете продавца.</div>
+        <div>Ставки собраны из открытых тарифов площадок. Перед запуском загляните в кабинет продавца и сверьте свой предмет — так спокойнее.</div>
         <div class="d-flex flex-wrap gap-3">
             <a class="link-secondary" href="{{ path('guides') }}">Статьи</a>
             <a class="link-secondary" href="{{ path('calculator_wb') }}">Калькулятор Wildberries</a>
@@ -576,7 +114,7 @@
 <div class="cookie-consent" id="cookie-consent" role="region" aria-label="Согласие на использование cookie" hidden>
     <div class="cookie-consent__inner">
         <p class="cookie-consent__text">
-            Мы используем cookie и Яндекс Метрику, чтобы понимать, как пользуются калькулятором, и улучшать его.
+            Мы используем cookie и Яндекс Метрику, чтобы понимать, какими разделами калькулятора пользуются, и делать его удобнее.
             Нажимая «Принять», вы соглашаетесь на обработку данных об использовании сайта.
             <a href="{{ path('privacy') }}">Подробнее в политике конфиденциальности</a>.
         </p>

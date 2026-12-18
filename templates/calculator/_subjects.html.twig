@@ -2,11 +2,11 @@
 {% set noun = page.code == 'ozon' ? 'Типы товаров' : 'Предметы' %}
 {% set percent = page.code == 'ozon' ? 'дороже 300 ₽, FBO' : 'FBO / FBS' %}
 
-<section class="mt-5">
+<section class="content-section" id="subjects">
     <div class="card shadow-sm">
         <div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
-                <h2 class="h5 mb-0">
+            <div class="section-head">
+                <h2>
                     {% if is_subject %}
                         {{ noun }} рядом: {{ page.subcategory ?: page.category }}
                     {% else %}
@@ -33,7 +33,7 @@
                                 <li>
                                     <a class="d-flex justify-content-between gap-3{% if item.slug == page.subjectSlug|default('') %} fw-semibold{% endif %}" href="{{ path('subject', {marketplace: page.urlMarketplace, slug: page.categorySlug|default(page.slug), subject: item.slug}) }}">
                                         <span>{{ item.name }}</span>
-                                        <span class="text-secondary text-nowrap">
+                                        <span class="text-nowrap">
                                             {{- catalog_pretty(item.percent) }}%
                                             {%- if page.code != 'ozon' and item.percent_fbs is not null %} / {{ catalog_pretty(item.percent_fbs) }}%{% endif -%}
                                         </span>
@@ -45,17 +45,17 @@
                 {% endfor %}
             </div>
             {% if is_subject %}
-                <a class="small" href="{{ path('category', {marketplace: page.urlMarketplace, slug: page.categorySlug}) }}">Все {{ noun|lower }} раздела «{{ page.category }}»</a>
+                <a class="small d-inline-block mt-3" href="{{ path('category', {marketplace: page.urlMarketplace, slug: page.categorySlug}) }}">Все {{ noun|lower }} раздела «{{ page.category }}»</a>
             {% endif %}
             {% set source = rates_sources[page.code]|default(null) %}
             {% if page.code == 'wb' %}
                 {% set by_iseller = source and 'iseller.pro' in source.source %}
-                <p class="small text-secondary mt-3 mb-0">Ставки по предметам: 
+                <p class="small text-secondary mt-3 mb-0">Ставки по предметам:
                     {%- if by_iseller %} <a href="https://iseller.pro/otkrytye-dannye" target="_blank" rel="noopener">справочник комиссий Wildberries от iseller.pro</a>
                     {%- else %} <a href="https://sellerlab.io/wb/komissii" target="_blank" rel="noopener">таблица комиссий Wildberries от SellerLab</a> по данным API WB «Тарифы»
-                    {%- endif %}{% if source and source.valid_from %}, данные на {{ source.valid_from|date('d.m.Y') }}{% endif %}. Свою ставку сверяйте в кабинете продавца: «Тарифы» → «Комиссия».</p>
+                    {%- endif %}{% if source and source.valid_from %}, данные на {{ source.valid_from|date('d.m.Y') }}{% endif %}. Свою ставку лучше сверить в кабинете продавца: «Тарифы» → «Комиссия».</p>
             {% else %}
-                <p class="small text-secondary mt-3 mb-0">Ставки из таблицы Ozon «Категории и типы для расчёта вознаграждения»{% if source and source.valid_from %}, действует с {{ source.valid_from|date('d.m.Y') }}{% endif %}. Точная ставка товара — в его карточке в Ozon Seller.</p>
+                <p class="small text-secondary mt-3 mb-0">Ставки взяты из таблицы Ozon «Категории и типы для расчёта вознаграждения»{% if source and source.valid_from %}, она действует с {{ source.valid_from|date('d.m.Y') }}{% endif %}. Точную ставку товара ищите в его карточке в Ozon Seller.</p>
             {% endif %}
         </div>
     </div>

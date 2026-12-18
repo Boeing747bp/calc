@@ -1,0 +1,207 @@
+{% set page_type = page.type|default('home') %}
+{% if page_type == 'home' %}
+    <section class="page-hero hero-home">
+        <div class="hero-grid">
+            <div>
+                <span class="eyebrow">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg>
+                    Бесплатный калькулятор · без регистрации
+                </span>
+                <h1>{{ page.h1 }}</h1>
+                <p class="hero-lead">{{ page.lead }}</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary btn-lg" href="#calculator">
+                        Посчитать прибыль
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                    <a class="btn btn-outline-primary btn-lg" href="{{ path('guides') }}">Как считать юнит-экономику</a>
+                </div>
+                <ul class="hero-points">
+                    <li>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                        Комиссии из открытых тарифов
+                    </li>
+                    <li>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                        Считается прямо в браузере
+                    </li>
+                    <li>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                        Можно скачать или сохранить ссылкой
+                    </li>
+                </ul>
+            </div>
+            <aside class="hero-preview" aria-hidden="true">
+                <span class="hero-preview-label">Пример расчёта</span>
+                <span class="hero-preview-title">Одна продажа · Wildberries</span>
+                <div class="hero-preview-grid">
+                    <div class="hero-preview-tile is-profit">
+                        <small>Прибыль</small>
+                        <strong>295,00 ₽</strong>
+                    </div>
+                    <div class="hero-preview-tile">
+                        <small>Маржа</small>
+                        <strong>19,67 %</strong>
+                    </div>
+                </div>
+                <div class="hero-preview-rows">
+                    <div><span>Цена</span><span>1 500 ₽</span></div>
+                    <div><span>Комиссия</span><span>300 ₽</span></div>
+                    <div><span>Логистика</span><span>112,50 ₽</span></div>
+                    <div><span>Налог УСН</span><span>90 ₽</span></div>
+                </div>
+                <span class="hero-preview-badge">Без Excel</span>
+            </aside>
+        </div>
+    </section>
+{% elseif page_type == 'marketplace' %}
+    <section class="page-hero hero-marketplace">
+        <nav class="crumbs" aria-label="Хлебные крошки">
+            <a href="{{ path('calculator') }}">Главная</a>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page">Калькулятор {{ page.label }}</span>
+        </nav>
+        <div class="hero-split">
+            <div>
+                <span class="eyebrow">
+                    <span class="nav-dot" aria-hidden="true"></span>
+                    Калькулятор · {{ page.label }}
+                </span>
+                <h1>{{ page.h1 }}</h1>
+                <p class="hero-lead">{{ page.lead }}</p>
+                <ul class="hero-points">
+                    <li>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                        Ставка подставляется по категории
+                    </li>
+                    <li>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                        Учитывает логистику, выкуп и рекламу
+                    </li>
+                    <li>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                        Показывает цену безубыточности
+                    </li>
+                </ul>
+            </div>
+            <div class="marketplace-mark">
+                <span class="marketplace-logo" aria-hidden="true">{{ page.code == 'wb' ? 'WB' : 'O' }}</span>
+                <div>
+                    <h2>{{ page.label }}</h2>
+                    <p>
+                        {% if page.code == 'ozon' %}
+                            Комиссия зависит от категории, типа товара и цены. Для подходящих товаров доступна программа Fashion — 27%.
+                        {% else %}
+                            Комиссия задаётся на конкретный предмет. В списке разделов видна вилка FBO, а точную ставку удобно проверить на странице раздела.
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="marketplace-meta">
+                    <span class="stat-chip">FBO и FBS</span>
+                    <span class="stat-chip">УСН и НДС</span>
+                    <a class="btn btn-outline-primary btn-sm" href="{{ path(page.code == 'ozon' ? 'calculator_wb' : 'calculator_ozon') }}">
+                        {{ page.code == 'ozon' ? 'Калькулятор Wildberries' : 'Калькулятор Ozon' }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% elseif page_type == 'category' %}
+    <section class="page-hero hero-category">
+        <nav class="crumbs" aria-label="Хлебные крошки">
+            <a href="{{ path('calculator') }}">Главная</a>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <a href="{{ path(page.code == 'ozon' ? 'calculator_ozon' : 'calculator_wb') }}">{{ page.label }}</a>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page">{{ page.category }}</span>
+        </nav>
+        <div class="hero-split">
+            <div>
+                <span class="eyebrow">
+                    <span class="nav-dot" aria-hidden="true"></span>
+                    Раздел · {{ page.label }}
+                </span>
+                <h1>{{ page.h1 }}</h1>
+                <p class="hero-lead">{{ page.lead }}</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#calculator">Открыть расчёт</a>
+                    <a class="btn btn-outline-primary" href="#subjects">Все {{ page.code == 'ozon' ? 'типы товаров' : 'предметы' }} раздела</a>
+                </div>
+            </div>
+            <div class="stat-spotlight">
+                <span class="stat-label">Комиссия в разделе</span>
+                <strong class="stat-big">{{ page.rateLabel }}</strong>
+                <span class="stat-note">
+                    {% if page.code == 'ozon' %}
+                        Ozon · при цене выше 300 ₽, FBO и FBS
+                    {% elseif page.percent_max is not null and page.percent_max != page.percent %}
+                        Wildberries · вилка FBO по предметам
+                    {% else %}
+                        Wildberries · FBO
+                    {% endif %}
+                </span>
+                <div class="stat-chips">
+                    {% if stats is defined and stats.count > 0 %}
+                        <span class="stat-chip">Позиций: {{ stats.count }}</span>
+                    {% endif %}
+                    <span class="stat-chip">Обновлено {{ rates_updated|date('d.m.Y') }}</span>
+                </div>
+            </div>
+        </div>
+    </section>
+{% else %}
+    <section class="page-hero hero-subject">
+        <nav class="crumbs" aria-label="Хлебные крошки">
+            <a href="{{ path('calculator') }}">Главная</a>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <a href="{{ path(page.code == 'ozon' ? 'calculator_ozon' : 'calculator_wb') }}">{{ page.label }}</a>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <a href="{{ path('category', {marketplace: page.urlMarketplace, slug: page.categorySlug}) }}">{{ page.category }}</a>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page">{{ page.subject }}</span>
+        </nav>
+        <div class="hero-split">
+            <div>
+                <span class="eyebrow eyebrow-light">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7 9 18l-5-5"/></svg>
+                    {{ page.code == 'ozon' ? 'Тип товара' : 'Предмет' }} · {{ page.label }}
+                </span>
+                <h1>{{ page.h1 }}</h1>
+                <p class="hero-lead">{{ page.lead }}</p>
+                <div class="hero-actions">
+                    <a class="btn btn-light" href="#calculator">Пересчитать со своей ценой</a>
+                    <a class="btn btn-outline-light" href="{{ path('category', {marketplace: page.urlMarketplace, slug: page.categorySlug}) }}">Все {{ page.code == 'ozon' ? 'типы товаров' : 'предметы' }} раздела</a>
+                </div>
+            </div>
+            <div class="rate-spotlight">
+                {% if page.code == 'ozon' %}
+                    <span class="rate-spotlight-label">Ozon · цена выше 300 ₽</span>
+                    <strong class="rate-spotlight-value">{{ catalog_pretty(page.percent) }}%</strong>
+                    <div class="rate-spotlight-rows">
+                        {% if page.percent_100 is not null %}
+                            <div><span>до 100 ₽</span><strong>{{ catalog_pretty(page.percent_100) }}%</strong></div>
+                        {% endif %}
+                        {% if page.percent_300 is not null %}
+                            <div><span>101–300 ₽</span><strong>{{ catalog_pretty(page.percent_300) }}%</strong></div>
+                        {% endif %}
+                        <div><span>дороже 300 ₽</span><strong>{{ catalog_pretty(page.percent) }}%</strong></div>
+                        {% if page.percent_fbs is not null %}
+                            <div><span>FBS, дороже 300 ₽</span><strong>{{ catalog_pretty(page.percent_fbs) }}%</strong></div>
+                        {% endif %}
+                    </div>
+                    <span class="rate-spotlight-note">В калькуляторе ставка сама переключится, если изменить цену.</span>
+                {% else %}
+                    <span class="rate-spotlight-label">FBO · склад Wildberries</span>
+                    <strong class="rate-spotlight-value">{{ catalog_pretty(page.percent) }}%</strong>
+                    <div class="rate-spotlight-rows">
+                        <div><span>FBO · склад Wildberries</span><strong>{{ catalog_pretty(page.percent) }}%</strong></div>
+                        {% if page.percent_fbs is not null %}
+                            <div><span>FBS · свой склад</span><strong>{{ catalog_pretty(page.percent_fbs) }}%</strong></div>
+                        {% endif %}
+                    </div>
+                    <span class="rate-spotlight-note">Базовая ставка. В отчёте она может быть ниже из-за скидок и быстрой сборки на FBS.</span>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endif %}

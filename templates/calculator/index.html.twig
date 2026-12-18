@@ -9,117 +9,137 @@
 
 {% block body %}
 {% set show_affiliate = affiliate_url and affiliate_erid and '://' not in affiliate_erid and ' ' not in affiliate_erid %}
-<div class="row g-4">
+{% include 'calculator/_page_header.html.twig' %}
+
+<div class="row g-4 calc-section" id="calculator">
     <div class="col-lg-7">
-        <div class="card shadow-sm">
+        <div class="card shadow-sm form-card">
             <div class="card-body">
-                {% if page.landing is defined %}
-                    <nav class="small mb-2" aria-label="breadcrumb">
-                        <a href="{{ path('calculator') }}">Калькулятор</a>
-                        <span class="text-secondary" aria-hidden="true"> → </span>
-                        <span aria-current="page">{{ page.h1 }}</span>
-                    </nav>
-                {% elseif page.subjectSlug is defined %}
-                    <nav class="small mb-2" aria-label="breadcrumb">
-                        <a href="{{ path('calculator') }}">Калькулятор</a>
-                        <span class="text-secondary" aria-hidden="true"> → </span>
-                        <a href="{{ path('category', {marketplace: page.urlMarketplace, slug: page.categorySlug}) }}">{{ page.label }}: {{ page.category }}</a>
-                        <span class="text-secondary" aria-hidden="true"> → </span>
-                        <span aria-current="page">{{ page.subject }}</span>
-                    </nav>
-                {% elseif page.slug is defined %}
-                    <nav class="small mb-2" aria-label="breadcrumb">
-                        <a href="{{ path('calculator') }}">Калькулятор</a>
-                        <span class="text-secondary" aria-hidden="true"> → </span>
-                        <span aria-current="page">{{ page.label }}: {{ page.category }}</span>
-                    </nav>
-                {% endif %}
-                <h1 class="h4 mb-3">{{ page.h1 }}</h1>
-                <p class="text-secondary">{{ page.lead }}</p>
-                <form id="calc-form">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label" for="marketplace">Маркетплейс</label>
-                            <select class="form-select" id="marketplace" name="marketplace">
-                                {% for code, label in marketplaces %}
-                                    <option value="{{ code }}" {% if input.marketplace == code %}selected{% endif %}>{{ label }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="category-filter">Категория</label>
-                            <input class="form-control mb-2" id="category-filter" type="search" placeholder="Найти раздел" autocomplete="off">
-                            <select class="form-select" id="category" name="category" data-selected="{{ input.category }}"></select>
-                            <div class="form-check mt-2 d-none" id="fashion-box">
-                                <input class="form-check-input" type="checkbox" id="fashion" name="fashion" value="1" {% if input.fashion %}checked{% endif %}>
-                                <label class="form-check-label" for="fashion">Участвую в программе Fashion — 27%</label>
-                                <div class="form-text">Для новых продавцов, принявших договор с 1 октября по 20 декабря 2026, и тех, кто не продавал fashion-товары с 1 сентября по 20 октября 2026. Тип товара должен быть в списке Fashion у Ozon.</div>
+                <form id="calc-form" novalidate>
+                    <section class="form-section">
+                        <div class="form-section-head">
+                            <span class="step-num" aria-hidden="true">1</span>
+                            <div>
+                                <h2 class="form-section-title">Товар и цена</h2>
+                                <p class="form-section-note">Выберите площадку и раздел, затем впишите цену продажи и полную себестоимость.</p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="price">Цена продажи, ₽</label>
-                            <input class="form-control" id="price" name="price" inputmode="decimal" value="{{ input.price }}" required>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="marketplace">Маркетплейс</label>
+                                <select class="form-select" id="marketplace" name="marketplace">
+                                    {% for code, label in marketplaces %}
+                                        <option value="{{ code }}" {% if input.marketplace == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="category-filter">Категория</label>
+                                <input class="form-control mb-2" id="category-filter" type="search" placeholder="Найти раздел по названию" autocomplete="off">
+                                <select class="form-select" id="category" name="category" data-selected="{{ input.category }}"></select>
+                                <div class="form-check mt-2 d-none" id="fashion-box">
+                                    <input class="form-check-input" type="checkbox" id="fashion" name="fashion" value="1" {% if input.fashion %}checked{% endif %}>
+                                    <label class="form-check-label" for="fashion">Участвую в программе Fashion — 27%</label>
+                                    <div class="form-text">Для новых продавцов, принявших договор с 1 октября по 20 декабря 2026, и тех, кто не продавал fashion-товары с 1 сентября по 20 октября 2026. Тип товара должен быть в списке Fashion у Ozon.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="price">Цена продажи, ₽</label>
+                                <input class="form-control" id="price" name="price" inputmode="decimal" value="{{ input.price }}" placeholder="Например, 1500" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="cost">Себестоимость, ₽</label>
+                                <input class="form-control" id="cost" name="cost" inputmode="decimal" value="{{ input.cost }}" placeholder="Закупка, доставка до склада, упаковка">
+                                <div class="form-text">Считайте всё: закупку, доставку, упаковку и маркировку.</div>
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="cost">Себестоимость, ₽</label>
-                            <input class="form-control" id="cost" name="cost" inputmode="decimal" value="{{ input.cost }}" placeholder="Закупка, доставка до склада, упаковка">
+                    </section>
+
+                    <section class="form-section">
+                        <div class="form-section-head">
+                            <span class="step-num" aria-hidden="true">2</span>
+                            <div>
+                                <h2 class="form-section-title">Расходы площадки и продвижение</h2>
+                                <p class="form-section-note">Комиссия подставится сама — её можно поправить. Остальные цифры подскажут, сколько на самом деле стоит одна продажа.</p>
+                            </div>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="commission_percent">Комиссия, %</label>
-                            <input class="form-control" id="commission_percent" name="commission_percent" inputmode="decimal" value="{{ input.commission_percent }}">
-                            <div class="form-text d-none" id="ozon-low-price">У Ozon до 100 ₽ — 17%, до 300 ₽ — 23%. У части типов товаров 14% и 20%.</div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label" for="commission_percent">Комиссия, %</label>
+                                <input class="form-control" id="commission_percent" name="commission_percent" inputmode="decimal" value="{{ input.commission_percent }}">
+                                <div class="form-text d-none" id="ozon-low-price">У Ozon до 100 ₽ — 17%, до 300 ₽ — 23%. У части типов товаров 14% и 20%.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="logistics">Логистика до покупателя, ₽</label>
+                                <input class="form-control" id="logistics" name="logistics" inputmode="decimal" value="{{ input.logistics }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="reverse_logistics">Обратная логистика, ₽</label>
+                                <input class="form-control" id="reverse_logistics" name="reverse_logistics" inputmode="decimal" value="{{ input.reverse_logistics }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="buyout_percent">Выкуп, %</label>
+                                <input class="form-control" id="buyout_percent" name="buyout_percent" inputmode="decimal" value="{{ input.buyout_percent }}">
+                                <div class="form-text">На успешную продажу ложатся ещё и доставки невыкупленных заказов.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="storage">Хранение, ₽</label>
+                                <input class="form-control" id="storage" name="storage" inputmode="decimal" value="{{ input.storage }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="ads_percent">Реклама, % от цены</label>
+                                <input class="form-control" id="ads_percent" name="ads_percent" inputmode="decimal" value="{{ input.ads_percent }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="acquiring_percent">Эквайринг, %</label>
+                                <input class="form-control" id="acquiring_percent" name="acquiring_percent" inputmode="decimal" value="{{ input.acquiring_percent }}">
+                                <div class="form-text">Сверх комиссии. Единой ставки нет — 1,5% как ориентир.</div>
+                            </div>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="logistics">Логистика до покупателя, ₽</label>
-                            <input class="form-control" id="logistics" name="logistics" inputmode="decimal" value="{{ input.logistics }}">
+                    </section>
+
+                    <section class="form-section">
+                        <div class="form-section-head">
+                            <span class="step-num" aria-hidden="true">3</span>
+                            <div>
+                                <h2 class="form-section-title">Налоги</h2>
+                                <p class="form-section-note">УСН и НДС считаются с цены без НДС. Если вы пока не платите НДС, оставьте «Не плачу».</p>
+                            </div>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="reverse_logistics">Обратная логистика, ₽</label>
-                            <input class="form-control" id="reverse_logistics" name="reverse_logistics" inputmode="decimal" value="{{ input.reverse_logistics }}">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label" for="tax_mode">Налог</label>
+                                <select class="form-select" id="tax_mode" name="tax_mode">
+                                    <option value="income" {% if input.tax_mode == 'income' %}selected{% endif %}>УСН «доходы»</option>
+                                    <option value="income_expense" {% if input.tax_mode == 'income_expense' %}selected{% endif %}>УСН «доходы − расходы»</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="tax_percent">Ставка налога, %</label>
+                                <input class="form-control" id="tax_percent" name="tax_percent" inputmode="decimal" value="{{ input.tax_percent }}">
+                                <div class="form-text" id="tax-hint"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="vat_percent">НДС на УСН</label>
+                                <select class="form-select" id="vat_percent" name="vat_percent">
+                                    {% for rate, label in {'0': 'Не плачу', '5': '5%', '7': '7%'} %}
+                                        <option value="{{ rate }}" {% if input.vat_percent == rate %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">С 2026 года — при доходе больше 20 млн ₽. НДС берётся из цены, налог УСН — с цены без НДС.</div>
+                            </div>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="buyout_percent">Выкуп, %</label>
-                            <input class="form-control" id="buyout_percent" name="buyout_percent" inputmode="decimal" value="{{ input.buyout_percent }}">
-                            <div class="form-text">На продажу ложатся и доставки невыкупленных заказов.</div>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="storage">Хранение, ₽</label>
-                            <input class="form-control" id="storage" name="storage" inputmode="decimal" value="{{ input.storage }}">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="ads_percent">Реклама, % от цены</label>
-                            <input class="form-control" id="ads_percent" name="ads_percent" inputmode="decimal" value="{{ input.ads_percent }}">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="acquiring_percent">Эквайринг, %</label>
-                            <input class="form-control" id="acquiring_percent" name="acquiring_percent" inputmode="decimal" value="{{ input.acquiring_percent }}">
-                            <div class="form-text">Сверх комиссии. У площадок нет единой ставки, 1,5% — ориентир.</div>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="tax_mode">Налог</label>
-                            <select class="form-select" id="tax_mode" name="tax_mode">
-                                <option value="income" {% if input.tax_mode == 'income' %}selected{% endif %}>УСН «доходы»</option>
-                                <option value="income_expense" {% if input.tax_mode == 'income_expense' %}selected{% endif %}>УСН «доходы − расходы»</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="tax_percent">Ставка налога, %</label>
-                            <input class="form-control" id="tax_percent" name="tax_percent" inputmode="decimal" value="{{ input.tax_percent }}">
-                            <div class="form-text" id="tax-hint"></div>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="vat_percent">НДС на УСН</label>
-                            <select class="form-select" id="vat_percent" name="vat_percent">
-                                {% for rate, label in {'0': 'Не плачу', '5': '5%', '7': '7%'} %}
-                                    <option value="{{ rate }}" {% if input.vat_percent == rate %}selected{% endif %}>{{ label }}</option>
-                                {% endfor %}
-                            </select>
-                            <div class="form-text">С 2026 года при доходе больше 20 млн ₽. НДС берётся из цены, налог УСН — с цены без НДС.</div>
-                        </div>
-                    </div>
+                    </section>
+
                     <div class="d-flex flex-wrap gap-2 mt-4">
-                        <button class="btn btn-primary" id="download" type="button">Скачать расчёт</button>
-                        <button class="btn btn-outline-secondary" id="share" type="button">Скопировать ссылку</button>
+                        <button class="btn btn-primary" id="download" type="button">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                            Скачать расчёт
+                        </button>
+                        <button class="btn btn-outline-secondary" id="share" type="button">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
+                            Скопировать ссылку
+                        </button>
                         <span class="align-self-center small text-success d-none" id="share-done">Ссылка скопирована</span>
                     </div>
                 </form>
@@ -129,12 +149,15 @@
     <div class="col-lg-5">
         <div class="card shadow-sm result-card">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                    <h2 class="h5 mb-0">Результат</h2>
-                    <span class="result-badge">с одной продажи</span>
+                <div class="result-head">
+                    <div>
+                        <h2>Результат</h2>
+                        <span class="small text-secondary">С одной продажи</span>
+                    </div>
+                    <span class="result-badge">онлайн-расчёт</span>
                 </div>
                 <div class="result-summary">
-                    <div class="result-tile">
+                    <div class="result-tile is-profit" id="profit-tile">
                         <span class="result-label">Прибыль</span>
                         <span class="result-value" data-field="profit">0,00 ₽</span>
                     </div>
@@ -143,18 +166,21 @@
                         <span class="result-value" data-field="margin">0,00 %</span>
                     </div>
                 </div>
+                <div class="margin-meter" aria-hidden="true"><span class="margin-meter-fill" id="margin-meter-fill"></span></div>
                 <dl class="row result-breakdown mb-0" id="result">
+                    <dt class="col-7">Себестоимость</dt><dd class="col-5 text-end" data-field="cost">0,00 ₽</dd>
                     <dt class="col-7">Комиссия</dt><dd class="col-5 text-end" data-field="commission">0,00 ₽</dd>
                     <dt class="col-7">Логистика</dt><dd class="col-5 text-end" data-field="logistics">0,00 ₽</dd>
+                    <dt class="col-7">Хранение</dt><dd class="col-5 text-end" data-field="storage">0,00 ₽</dd>
                     <dt class="col-7">Эквайринг</dt><dd class="col-5 text-end" data-field="acquiring">0,00 ₽</dd>
                     <dt class="col-7">Реклама</dt><dd class="col-5 text-end" data-field="ads">0,00 ₽</dd>
                     <dt class="col-7">НДС</dt><dd class="col-5 text-end" data-field="vat">0,00 ₽</dd>
                     <dt class="col-7">Налог</dt><dd class="col-5 text-end" data-field="tax">0,00 ₽</dd>
                 </dl>
-                <div class="alert alert-warning small mt-3 mb-0 d-none" id="cost-warning">Укажите себестоимость. Без неё прибыль и маржа сильно завышены.</div>
+                <div class="alert alert-warning small mt-3 mb-0 d-none" id="cost-warning">Укажите себестоимость. Без неё прибыль и маржа выглядят лучше, чем есть на самом деле.</div>
 
                 <hr>
-                <h3 class="h6">Какую цену ставить</h3>
+                <h3 class="h6">Какую цену поставить</h3>
                 <div class="row g-2 align-items-center mb-3">
                     <label class="col-7 col-form-label col-form-label-sm" for="target_margin">Нужная маржа, %</label>
                     <div class="col-5"><input class="form-control form-control-sm text-end" id="target_margin" name="target_margin" inputmode="decimal" value="{{ input.target_margin }}"></div>
@@ -163,7 +189,7 @@
                     <dt class="col-7 fw-normal">Цена безубыточности</dt><dd class="col-5 text-end" data-field="breakeven">—</dd>
                     <dt class="col-7 fw-normal">Цена под маржу</dt><dd class="col-5 text-end fw-semibold" data-field="target_price">—</dd>
                 </dl>
-                <div class="form-text" id="target-hint">При текущей комиссии, логистике, хранении и налоге.</div>
+                <div class="form-text" id="target-hint">Считается при текущей комиссии, логистике, хранении и налоге.</div>
 
                 {% if show_affiliate %}
                     <div class="d-none mt-3" id="affiliate">
@@ -175,17 +201,30 @@
         </div>
     </div>
 </div>
+
 <script type="application/ld+json">{{ {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+    '@type': ['SoftwareApplication', 'WebApplication'],
+    '@id': canonical ~ '#calculator',
     name: page.title,
     description: page.description,
     url: canonical,
     image: absolute_url(asset('og.png')),
     applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'Калькулятор юнит-экономики',
     operatingSystem: 'Web',
+    browserRequirements: 'Требуется современный браузер с включённым JavaScript',
     inLanguage: 'ru',
+    isAccessibleForFree: true,
     dateModified: rates_updated,
+    featureList: [
+        'Расчёт прибыли и маржи с одной продажи',
+        'Комиссии Wildberries и Ozon по разделам и предметам',
+        'Логистика, выкуп, хранение, реклама, эквайринг, УСН и НДС',
+        'Цена безубыточности и цена под нужную маржу',
+        'Экспорт в CSV и ссылка на расчёт'
+    ],
+    publisher: {'@id': url('calculator') ~ '#organization'},
     offers: {'@type': 'Offer', price: '0', priceCurrency: 'RUB'}
 }|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
 <script id="rates-data" type="application/json">{{ rates|json_encode|raw }}</script>
@@ -207,16 +246,22 @@
 {% if page.landing is defined %}
     {% include 'calculator/_landing.html.twig' %}
 {% endif %}
+{% if page.type == 'home' %}
+    {% include 'calculator/_home_faq.html.twig' %}
+{% endif %}
 
-<section class="mt-5">
-    <h2 class="h5 mb-3">Комиссия по разделам</h2>
+<section class="content-section" id="categories">
+    <div class="section-head">
+        <h2>Разделы и категории: ставки комиссий</h2>
+        <span class="small text-secondary">Нажмите на раздел, чтобы открыть его страницу</span>
+    </div>
     <div class="d-flex flex-column gap-3">
         {% for code, title in {'wb': 'Wildberries', 'ozon': 'Ozon'} %}
             <div class="card shadow-sm">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-baseline mb-3">
                         <h3 class="h6 mb-0">{{ title }}</h3>
-                        <span class="text-secondary small">{{ catalog[code]|length }}</span>
+                        <span class="text-secondary small">{{ catalog[code]|length }} {{ code == 'ozon' ? 'категорий' : 'разделов' }}</span>
                     </div>
                     <div class="category-board">
                         {% for item in catalog[code] %}
@@ -233,18 +278,20 @@
 </section>
 
 {% if guides is defined and guides is not empty %}
-<section class="mt-5">
-    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
-        <h2 class="h5 mb-0">Статьи и инструкции для селлеров</h2>
+<section class="content-section">
+    <div class="section-head">
+        <h2>Статьи и инструкции для селлеров</h2>
         <a class="small" href="{{ path('guides') }}">Все статьи</a>
     </div>
     <div class="row g-3">
         {% for slug, guide in guides %}
             <div class="col-md-6">
-                <a class="card h-100 shadow-sm text-decoration-none" href="{{ path('guide', {slug: slug}) }}">
+                <a class="card h-100 shadow-sm text-decoration-none guide-card" href="{{ path('guide', {slug: slug}) }}">
                     <div class="card-body">
+                        {% if guide.tag is defined %}<span class="guide-tag">{{ guide.tag }}</span>{% endif %}
                         <h3 class="h6">{{ guide.title }}</h3>
-                        <p class="small text-secondary mb-0">{{ guide.description }}</p>
+                        <p class="small text-secondary mb-2">{{ guide.description }}</p>
+                        <span class="guide-meta">Обновлено {{ guide.updated|date('d.m.Y') }} · {{ guide.read }}</span>
                     </div>
                 </a>
             </div>

@@ -240,8 +240,10 @@
         var result = calculate();
         taxHint.textContent = taxHints[taxMode.value] || taxHints.income;
         var shown = {
+            cost: display.format(result.input.cost) + ' ₽',
             commission: display.format(result.commission) + ' ₽',
             logistics: display.format(result.logistics) + ' ₽',
+            storage: display.format(result.input.storage) + ' ₽',
             acquiring: display.format(result.acquiring) + ' ₽',
             ads: display.format(result.ads) + ' ₽',
             vat: display.format(result.vat) + ' ₽',
@@ -254,12 +256,26 @@
 
         Object.keys(shown).forEach(function (key) {
             var node = document.querySelector('[data-field="' + key + '"]');
+            if (!node) {
+                return;
+            }
             node.textContent = shown[key];
             if (key === 'profit' || key === 'margin') {
                 node.classList.toggle('text-danger', result.profit < 0);
                 node.classList.toggle('text-success', result.profit >= 0);
             }
         });
+
+        var profitTile = document.getElementById('profit-tile');
+        if (profitTile) {
+            profitTile.classList.toggle('is-loss', result.profit < 0);
+            profitTile.classList.toggle('is-profit', result.profit >= 0);
+        }
+        var marginMeter = document.getElementById('margin-meter-fill');
+        if (marginMeter) {
+            marginMeter.style.width = Math.max(0, Math.min(100, result.margin * 2)) + '%';
+            marginMeter.classList.toggle('is-loss', result.profit < 0);
+        }
 
         var priced = result.input.price > 0;
         var noCost = priced && result.input.cost <= 0;
