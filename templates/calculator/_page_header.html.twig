@@ -188,6 +188,9 @@
                         {% if page.percent_fbs is not null %}
                             <div><span>FBS, дороже 300 ₽</span><strong>{{ catalog_pretty(page.percent_fbs) }}%</strong></div>
                         {% endif %}
+                        {% if page.percent_rfbs is not null %}
+                            <div><span>RFBS</span><strong>{{ catalog_pretty(page.percent_rfbs) }}%</strong></div>
+                        {% endif %}
                     </div>
                     <span class="rate-spotlight-note">В калькуляторе ставка сама переключится, если изменить цену.</span>
                 {% else %}
@@ -196,7 +199,16 @@
                     <div class="rate-spotlight-rows">
                         <div><span>FBO · склад Wildberries</span><strong>{{ catalog_pretty(page.percent) }}%</strong></div>
                         {% if page.percent_fbs is not null %}
-                            <div><span>FBS · свой склад</span><strong>{{ catalog_pretty(page.percent_fbs) }}%</strong></div>
+                            <div><span>FBS · склад продавца</span><strong>{{ catalog_pretty(page.percent_fbs) }}%</strong></div>
+                        {% endif %}
+                        {% if page.percent_dbs is not null %}
+                            <div><span>DBS · доставка продавцом</span><strong>{{ catalog_pretty(page.percent_dbs) }}%</strong></div>
+                        {% endif %}
+                        {% if page.percent_edbs is not null %}
+                            <div><span>EDBS · экспресс-доставка</span><strong>{{ catalog_pretty(page.percent_edbs) }}%</strong></div>
+                        {% endif %}
+                        {% if page.percent_cc is not null %}
+                            <div><span>C&amp;C · самовывоз</span><strong>{{ catalog_pretty(page.percent_cc) }}%</strong></div>
                         {% endif %}
                     </div>
                     <span class="rate-spotlight-note">Базовая ставка. В отчёте она может быть ниже из-за скидок и быстрой сборки на FBS.</span>

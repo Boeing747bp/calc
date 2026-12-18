@@ -166,7 +166,7 @@ final class RatesImporter
      */
     private function insertSubjects(Connection $db, string $marketplace, array $rows): void
     {
-        $columns = ['marketplace', 'category', 'subcategory', 'name', 'slug', 'external_id', 'percent', 'percent_fbs', 'percent_100', 'percent_300'];
+        $columns = ['marketplace', 'category', 'subcategory', 'name', 'slug', 'external_id', 'percent', 'percent_fbs', 'percent_dbs', 'percent_edbs', 'percent_cc', 'percent_rfbs', 'percent_100', 'percent_300'];
         $placeholders = '('.implode(', ', array_fill(0, count($columns), '?')).')';
         $params = [];
         foreach ($rows as $row) {
@@ -180,6 +180,10 @@ final class RatesImporter
                 $row['external_id'],
                 $this->decimal($row['percent']),
                 $this->decimalOrNull($row['percent_fbs']),
+                $this->decimalOrNull($row['percent_dbs'] ?? null),
+                $this->decimalOrNull($row['percent_edbs'] ?? null),
+                $this->decimalOrNull($row['percent_cc'] ?? null),
+                $this->decimalOrNull($row['percent_rfbs'] ?? null),
                 $this->decimalOrNull($row['percent_100']),
                 $this->decimalOrNull($row['percent_300']),
             );

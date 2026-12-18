@@ -102,6 +102,10 @@ final class OzonRatesSource
                 'external_id' => null,
                 'percent' => $percent,
                 'percent_fbs' => $columns['fbs'] ? RatesNumber::percent($cells[$columns['fbs'][2]] ?? '', true) : null,
+                'percent_dbs' => null,
+                'percent_edbs' => null,
+                'percent_cc' => null,
+                'percent_rfbs' => $columns['rfbs'] ? RatesNumber::percent($cells[$columns['rfbs']] ?? '', true) : null,
                 'percent_100' => RatesNumber::percent($cells[$columns['fbo'][0]] ?? '', true),
                 'percent_300' => RatesNumber::percent($cells[$columns['fbo'][1]] ?? '', true),
             ];
@@ -121,7 +125,7 @@ final class OzonRatesSource
      * @param array<string, string> $groups
      * @param array<string, string> $titles
      *
-     * @return array{category: string, subcategory: string, name: string, fbo: list<string>, fbs: ?list<string>}
+     * @return array{category: string, subcategory: string, name: string, fbo: list<string>, fbs: ?list<string>, rfbs: ?string}
      */
     private function columns(array $groups, array $titles): array
     {
@@ -140,7 +144,25 @@ final class OzonRatesSource
             'name' => $name,
             'fbo' => $fbo,
             'fbs' => $this->tiers($groups, $titles, 'FBS'),
+            'rfbs' => $this->schemeColumn($groups, 'RFBS'),
         ];
+    }
+
+    /**
+     * First column of a merged scheme group: RFBS has a single rate without price tiers.
+     *
+     * @param array<string, string> $groups
+     */
+    private function schemeColumn(array $groups, string $scheme): ?string
+    {
+        foreach ($groups as $column => $title) {
+            $normalized = trim(preg_replace('/\s+/u', ' ', $title) ?? '');
+            if ($normalized === $scheme) {
+                return $column;
+            }
+        }
+
+        return null;
     }
 
     /**

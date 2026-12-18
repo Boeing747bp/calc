@@ -27,6 +27,12 @@
                 ? 'Нет. Для этого типа товара действуют ' ~ catalog_pretty(page.percent_100) ~ '% до 100 ₽ включительно, ' ~ catalog_pretty(page.percent_300) ~ '% от 101 до 300 ₽ и ' ~ pct|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') ~ '% дороже 300 ₽.'
                 : 'Да, для этого типа товара действует единая ставка ' ~ pct|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') ~ '% при любой цене.'
         }]) %}
+        {% if page.percent_rfbs is not null %}
+            {% set faq = faq|merge([{
+                'q': 'Что такое RFBS и какая ставка у «' ~ page.subject ~ '»?',
+                'a': 'RFBS — схема, при которой товар хранится на складе продавца, а доставку продавец организует сам или через стороннюю службу. Для этого типа товара ставка RFBS — ' ~ catalog_pretty(page.percent_rfbs) ~ '% без деления по цене, тогда как на FBO и FBS действуют ступени по цене.'
+            }]) %}
+        {% endif %}
     {% endif %}
     {% set faq = faq|merge([{
         'q': 'Зависит ли комиссия Ozon от цены товара?',
@@ -40,6 +46,16 @@
                 ? 'На FBS (склад продавца) ставка — ' ~ catalog_pretty(page.percent_fbs) ~ '%, на FBO (склад Wildberries) — ' ~ catalog_pretty(page.percent) ~ '%.'
                 : 'И на FBS (склад продавца), и на FBO (склад Wildberries) действует ставка ' ~ catalog_pretty(page.percent) ~ '%.'
         }]) %}
+        {% if page.percent_dbs is not null or page.percent_edbs is not null or page.percent_cc is not null %}
+            {% set schemes = [] %}
+            {% if page.percent_dbs is not null %}{% set schemes = schemes|merge(['DBS — ' ~ catalog_pretty(page.percent_dbs) ~ '%']) %}{% endif %}
+            {% if page.percent_edbs is not null %}{% set schemes = schemes|merge(['EDBS — ' ~ catalog_pretty(page.percent_edbs) ~ '%']) %}{% endif %}
+            {% if page.percent_cc is not null %}{% set schemes = schemes|merge(['C&C — ' ~ catalog_pretty(page.percent_cc) ~ '%']) %}{% endif %}
+            {% set faq = faq|merge([{
+                'q': 'Что такое DBS, EDBS и C&C и какие ставки у «' ~ page.subject ~ '»?',
+                'a': 'Это схемы работы с Wildberries. FBO — товар на складе площадки, FBS — на вашем складе с доставкой силами WB, DBS — продавец хранит и доставляет товар сам, EDBS — экспресс-доставка продавцом, C&C — самовывоз покупателем. Для «' ~ page.subject ~ '»: ' ~ schemes|join(', ') ~ '.'
+            }]) %}
+        {% endif %}
     {% endif %}
     {% set faq = faq|merge([{
         'q': 'У Wildberries одна комиссия на весь раздел?',
@@ -123,6 +139,79 @@
             </div>
             {% if not is_subject and not is_ozon and pct_max != pct %}
                 <p class="small text-secondary">В таблице взята нижняя граница вилки. Если ставка вырастет до {{ pct_max|number_format(2, ',', '')|trim('0', 'right')|trim(',', 'right') }}%, с 1 000 ₽ площадка удержит {{ (1000 * pct_max / 100)|number_format(2, ',', ' ') }} ₽.</p>
+            {% endif %}
+
+            {% if is_subject and (page.percent_dbs is not null or page.percent_edbs is not null or page.percent_cc is not null or page.percent_rfbs is not null) %}
+                <h3 class="h6 mt-4">Комиссия по схемам продаж</h3>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-2">
+                        <thead>
+                            <tr>
+                                <th>Схема</th>
+                                <th>Кто хранит и доставляет</th>
+                                <th class="text-end">Комиссия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if is_ozon %}
+                                <tr>
+                                    <td><strong>FBO</strong></td>
+                                    <td>Товар на складе Ozon, цена выше 300 ₽</td>
+                                    <td class="text-end">{{ catalog_pretty(page.percent) }}%</td>
+                                </tr>
+                                {% if page.percent_fbs is not null %}
+                                    <tr>
+                                        <td><strong>FBS</strong></td>
+                                        <td>Товар у продавца, доставка силами Ozon, цена выше 300 ₽</td>
+                                        <td class="text-end">{{ catalog_pretty(page.percent_fbs) }}%</td>
+                                    </tr>
+                                {% endif %}
+                                {% if page.percent_rfbs is not null %}
+                                    <tr>
+                                        <td><strong>RFBS</strong></td>
+                                        <td>Товар у продавца, доставка продавцом или его службой</td>
+                                        <td class="text-end">{{ catalog_pretty(page.percent_rfbs) }}%</td>
+                                    </tr>
+                                {% endif %}
+                            {% else %}
+                                <tr>
+                                    <td><strong>FBO</strong></td>
+                                    <td>Товар на складе Wildberries</td>
+                                    <td class="text-end">{{ catalog_pretty(page.percent) }}%</td>
+                                </tr>
+                                {% if page.percent_fbs is not null %}
+                                    <tr>
+                                        <td><strong>FBS</strong></td>
+                                        <td>Товар на складе продавца, доставка силами Wildberries</td>
+                                        <td class="text-end">{{ catalog_pretty(page.percent_fbs) }}%</td>
+                                    </tr>
+                                {% endif %}
+                                {% if page.percent_dbs is not null %}
+                                    <tr>
+                                        <td><strong>DBS</strong></td>
+                                        <td>Товар у продавца, доставка продавцом</td>
+                                        <td class="text-end">{{ catalog_pretty(page.percent_dbs) }}%</td>
+                                    </tr>
+                                {% endif %}
+                                {% if page.percent_edbs is not null %}
+                                    <tr>
+                                        <td><strong>EDBS</strong></td>
+                                        <td>Экспресс-доставка продавцом</td>
+                                        <td class="text-end">{{ catalog_pretty(page.percent_edbs) }}%</td>
+                                    </tr>
+                                {% endif %}
+                                {% if page.percent_cc is not null %}
+                                    <tr>
+                                        <td><strong>C&amp;C</strong></td>
+                                        <td>Покупатель забирает заказ сам (самовывоз)</td>
+                                        <td class="text-end">{{ catalog_pretty(page.percent_cc) }}%</td>
+                                    </tr>
+                                {% endif %}
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-secondary">Комиссия — не единственное отличие схем: логистика, хранение и скорость доставки тоже отличаются. Для расчёта в калькуляторе подставьте ставку нужной схемы в поле «Комиссия, %».</p>
             {% endif %}
 
             <h3 class="h6 mt-4">Что ещё вычитается из цены</h3>

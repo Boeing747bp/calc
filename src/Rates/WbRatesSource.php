@@ -6,7 +6,8 @@ namespace App\Rates;
  * Wildberries commission by subject from an open dataset.
  *
  * Understands the iseller.pro JSON dataset (license: free use with an active link to iseller.pro)
- * and CSV tables with subject_id, subject, category, FBO and FBS columns such as sellerlab.io/wb/komissii.csv.
+ * and CSV tables with subject_id, subject, category, FBO, FBS, DBS, EDBS and C&C columns
+ * such as sellerlab.io/wb/komissii.csv.
  */
 final class WbRatesSource
 {
@@ -50,6 +51,9 @@ final class WbRatesSource
                 $item['subject_id'] ?? null,
                 $item['fbo_pct'] ?? null,
                 $item['fbs_pct'] ?? null,
+                $item['dbs_pct'] ?? null,
+                $item['edbs_pct'] ?? null,
+                $item['cc_pct'] ?? null,
             );
         }
 
@@ -72,22 +76,29 @@ final class WbRatesSource
             'category' => $this->column($columns, ['category', 'категория']),
             'fbo' => $this->column($columns, ['fbo_pct', 'fbo %', 'fbo']),
             'fbs' => $this->column($columns, ['fbs_pct', 'fbs %', 'fbs']),
+            'dbs' => $this->column($columns, ['dbs_pct', 'dbs %', 'dbs']),
+            'edbs' => $this->column($columns, ['edbs_pct', 'edbs %', 'edbs']),
+            'cc' => $this->column($columns, ['c&c_pct', 'c&c %', 'c&c', 'cc_pct', 'cc %', 'cc']),
         ];
-        if (in_array(null, $index, true)) {
+        if (array_filter(array_intersect_key($index, array_flip(['id', 'name', 'category', 'fbo', 'fbs'])), static fn (?int $position) => $position === null) !== []) {
             throw new \RuntimeException('Unexpected Wildberries CSV header: '.$header);
         }
         $snapshot = $this->column($columns, ['снимок', 'updated', 'date']);
 
         $rows = [];
         $validFrom = null;
+        $cell = static fn (array $cells, ?int $position): mixed => $position === null ? null : ($cells[$position] ?? null);
         foreach ($lines as $line) {
             $cells = str_getcsv($line, $delimiter, '"', '');
             $rows[] = $this->row(
-                $cells[$index['category']] ?? '',
-                $cells[$index['name']] ?? '',
-                $cells[$index['id']] ?? null,
-                $cells[$index['fbo']] ?? null,
-                $cells[$index['fbs']] ?? null,
+                $cell($cells, $index['category']) ?? '',
+                $cell($cells, $index['name']) ?? '',
+                $cell($cells, $index['id']),
+                $cell($cells, $index['fbo']),
+                $cell($cells, $index['fbs']),
+                $cell($cells, $index['dbs']),
+                $cell($cells, $index['edbs']),
+                $cell($cells, $index['cc']),
             );
             if ($snapshot !== null && $validFrom === null && preg_match('/^(\d{2})\.(\d{2})\.(\d{4})$/', trim($cells[$snapshot] ?? ''), $m)) {
                 $validFrom = $m[3].'-'.$m[2].'-'.$m[1];
@@ -116,8 +127,16 @@ final class WbRatesSource
     /**
      * @return array<string, mixed>|null
      */
-    private function row(mixed $category, mixed $name, mixed $id, mixed $fbo, mixed $fbs): ?array
-    {
+    private function row(
+        mixed $category,
+        mixed $name,
+        mixed $id,
+        mixed $fbo,
+        mixed $fbs,
+        mixed $dbs = null,
+        mixed $edbs = null,
+        mixed $cc = null,
+    ): ?array {
         $category = trim((string) $category);
         $name = trim((string) $name);
         $percent = RatesNumber::percent($fbo);
@@ -132,6 +151,10 @@ final class WbRatesSource
             'external_id' => is_numeric($id) ? (int) $id : null,
             'percent' => $percent,
             'percent_fbs' => RatesNumber::percent($fbs),
+            'percent_dbs' => RatesNumber::percent($dbs),
+            'percent_edbs' => RatesNumber::percent($edbs),
+            'percent_cc' => RatesNumber::percent($cc),
+            'percent_rfbs' => null,
             'percent_100' => null,
             'percent_300' => null,
         ];

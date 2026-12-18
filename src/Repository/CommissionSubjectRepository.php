@@ -9,7 +9,7 @@ use Doctrine\DBAL\Connection;
  */
 final class CommissionSubjectRepository
 {
-    private const FIELDS = 'category, subcategory, name, slug, percent, percent_fbs, percent_100, percent_300';
+    private const FIELDS = 'category, subcategory, name, slug, percent, percent_fbs, percent_dbs, percent_edbs, percent_cc, percent_rfbs, percent_100, percent_300';
 
     /** @var array<string, array<string, ?string>>|null */
     private ?array $sources = null;
