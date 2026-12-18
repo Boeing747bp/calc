@@ -27,5 +27,10 @@ services:
         arguments:
             $siteUrl: '%env(SITE_URL)%'
 
+    App\Service\IndexNow:
+        arguments:
+            $siteUrl: '%env(SITE_URL)%'
+            $key: '%env(INDEXNOW_KEY)%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

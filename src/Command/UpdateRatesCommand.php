@@ -6,6 +6,7 @@ use App\Rates\OzonRatesSource;
 use App\Rates\RatesImporter;
 use App\Rates\WbRatesSource;
 use App\Repository\CommissionSubjectRepository;
+use App\Service\IndexNow;
 use App\Service\LlmsTxt;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -23,6 +24,7 @@ final class UpdateRatesCommand extends Command
         private readonly RatesImporter $importer,
         private readonly CommissionSubjectRepository $subjects,
         private readonly LlmsTxt $llms,
+        private readonly IndexNow $indexNow,
         #[Autowire('%env(WB_RATES_URL)%')]
         private readonly string $wbUrl,
         #[Autowire('%env(OZON_RATES_URL)%')]
@@ -77,6 +79,20 @@ final class UpdateRatesCommand extends Command
                 $failed = true;
             } else {
                 $output->writeln('llms.txt: updated');
+            }
+
+            if (!$failed && $this->indexNow->enabled()) {
+                try {
+                    foreach ($this->indexNow->submit($this->indexNow->urls()) as $result) {
+                        if ($result['error'] !== null) {
+                            $output->writeln(sprintf('<comment>indexnow: %d URLs rejected (HTTP %d): %s</comment>', $result['count'], $result['status'], $result['error']));
+                        } else {
+                            $output->writeln(sprintf('indexnow: submitted %d URLs (HTTP %d)', $result['count'], $result['status']));
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    $output->writeln('<comment>indexnow: '.$e->getMessage().'</comment>');
+                }
             }
         }
 
