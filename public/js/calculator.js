@@ -20,6 +20,9 @@
     var vatPercent = document.getElementById('vat_percent');
     var targetHint = document.getElementById('target-hint');
     var shareDone = document.getElementById('share-done');
+    var schemeBox = document.getElementById('scheme-box');
+    var schemeHint = document.getElementById('scheme-hint');
+    var schemeInputs = document.querySelectorAll('input[name="scheme"]');
     var fields = ['price', 'cost', 'commission_percent', 'logistics', 'reverse_logistics', 'buyout_percent', 'storage', 'ads_percent', 'acquiring_percent', 'tax_percent', 'target_margin'];
     var taxDefaults = {income: 6, income_expense: 15};
     var taxHints = {
@@ -31,6 +34,13 @@
     var OZON_TIERS = [{upTo: 100, percent: 17}, {upTo: 300, percent: 23}];
     var OZON_FASHION_PERCENT = 27;
     var OZON_FASHION_CATEGORIES = ['Одежда', 'Обувь', 'Галантерея и аксессуары'];
+    var SCHEME_KEYS = {fbo: 'percent', fbs: 'percent_fbs', dbs: 'percent_dbs', edbs: 'percent_edbs', cc: 'percent_cc'};
+    var SCHEME_LABELS = {fbo: 'FBO', fbs: 'FBS', dbs: 'DBS', edbs: 'EDBS', cc: 'C&C'};
+    var SCHEME_HINTS = {
+        dbs: 'При DBS товар хранится у вас, и доставку организуете вы. Логистику и хранение оплачивает продавец — впишите свои расходы в поля выше или в себестоимость.',
+        edbs: 'При EDBS вы доставляете заказ быстро, обычно в день покупки. Доставку и хранение оплачивает продавец — добавьте эти расходы в логистику или себестоимость.',
+        cc: 'При C&C покупатель сам забирает заказ из вашей точки. Доставки нет, но хранение и расходы точки продаж лучше заложить в себестоимость.'
+    };
     var display = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
     // The commission follows the category and the Ozon price tier until the user types their own rate.
@@ -92,9 +102,35 @@
         return subject && subject.marketplace === marketplace.value && subject.category === category.value ? subject : null;
     }
 
+    function activeScheme() {
+        if (!schemeBox) {
+            return null;
+        }
+        var checked = document.querySelector('input[name="scheme"]:checked');
+
+        return checked ? checked.value : null;
+    }
+
+    function updateSchemeHint() {
+        if (!schemeHint) {
+            return;
+        }
+        var value = activeScheme();
+        var text = value ? (SCHEME_HINTS[value] || '') : '';
+        schemeHint.textContent = text;
+        schemeHint.classList.toggle('d-none', text === '');
+    }
+
     function categoryPercent() {
         var current = activeSubject();
         if (current) {
+            var scheme = activeScheme();
+            var key = scheme ? SCHEME_KEYS[scheme] : null;
+            var rate = key ? current[key] : null;
+            if (rate !== null && rate !== undefined && parseFloat(rate) === parseFloat(rate)) {
+                return parseFloat(rate);
+            }
+
             return parseFloat(current.percent);
         }
         var selected = category.options[category.selectedIndex];
@@ -334,7 +370,13 @@
         var input = result.input;
         var rows = [
             ['Маркетплейс', marketplace.options[marketplace.selectedIndex].text],
-            ['Категория', category.value],
+            ['Категория', category.value]
+        ];
+        var scheme = activeScheme();
+        if (scheme) {
+            rows.push(['Схема продаж', SCHEME_LABELS[scheme] || scheme.toUpperCase()]);
+        }
+        rows.push(
             ['Цена продажи, ₽', csvNumber(input.price)],
             ['Себестоимость, ₽', csvNumber(input.cost)],
             ['Комиссия, %', csvNumber(input.commission_percent)],
@@ -357,7 +399,7 @@
             ['Маржа, %', csvNumber(result.margin)],
             ['Цена безубыточности, ₽', result.breakeven !== null ? csvNumber(result.breakeven) : ''],
             ['Цена под маржу ' + pretty(input.target_margin) + '%, ₽', result.targetPrice !== null ? csvNumber(result.targetPrice) : '']
-        ];
+        );
         var csv = rows.map(function (row) {
             return row.map(cell).join(';');
         }).join('\r\n');
@@ -432,6 +474,13 @@
     commission.addEventListener('input', function () {
         commissionTouched = commission.value.trim() !== '';
     });
+    schemeInputs.forEach(function (input) {
+        input.addEventListener('change', function () {
+            commissionTouched = false;
+            updateSchemeHint();
+            applyCommission();
+        });
+    });
     taxMode.addEventListener('change', function () {
         var next = taxDefaults[taxMode.value];
         var previous = taxMode.value === 'income' ? taxDefaults.income_expense : taxDefaults.income;
@@ -493,5 +542,6 @@
         });
     }
 
+    updateSchemeHint();
     fillCategories(commissionTouched);
 })();

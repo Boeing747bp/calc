@@ -1484,3 +1484,78 @@ body[data-marketplace="ozon"] .hero-subject {
         animation-duration: .01ms !important;
     }
 }
+
+/* Выбор схемы продаж */
+
+.scheme-picker {
+    padding: .9rem 1rem;
+    border: 1px solid #e2e8f4;
+    border-radius: .9rem;
+    background: #f8faff;
+}
+
+.scheme-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.scheme-option {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.scheme-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scheme-option span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .35rem;
+    padding: .42rem .78rem;
+    border: 1px solid #d6ddea;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink-soft);
+    font-size: .84rem;
+    font-weight: 600;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.scheme-option small {
+    font-size: .78rem;
+    font-weight: 500;
+    color: #6b768b;
+}
+
+.scheme-option:hover span {
+    border-color: #b9c3de;
+}
+
+.scheme-option input:checked + span {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+    box-shadow: 0 0 0 .18rem rgba(79, 70, 229, .12);
+}
+
+.scheme-option input:checked + span small {
+    color: var(--brand-ink);
+}
+
+.scheme-option input:focus-visible + span {
+    box-shadow: 0 0 0 .22rem rgba(79, 70, 229, .2);
+}
+
+#scheme-hint {
+    margin-top: .65rem;
+    padding: .55rem .7rem;
+    border-radius: .6rem;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #78350f;
+}

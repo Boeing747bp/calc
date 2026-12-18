@@ -63,6 +63,45 @@
                                 <p class="form-section-note">Комиссия подставится сама — её можно поправить. Остальные цифры подскажут, сколько на самом деле стоит одна продажа.</p>
                             </div>
                         </div>
+                        {% if page.type == 'subject' and page.code == 'wb' and page.percent_dbs is not null %}
+                            <div class="scheme-picker mb-3" id="scheme-box">
+                                <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+                                    <span class="form-label mb-0" id="scheme-label">Схема продаж</span>
+                                    <span class="small text-secondary">Комиссия подставится под выбранную схему</span>
+                                </div>
+                                <div class="scheme-options" role="radiogroup" aria-labelledby="scheme-label">
+                                    <label class="scheme-option">
+                                        <input type="radio" name="scheme" value="fbo" checked>
+                                        <span>FBO <small>{{ catalog_pretty(page.percent) }}%</small></span>
+                                    </label>
+                                    {% if page.percent_fbs is not null %}
+                                        <label class="scheme-option">
+                                            <input type="radio" name="scheme" value="fbs">
+                                            <span>FBS <small>{{ catalog_pretty(page.percent_fbs) }}%</small></span>
+                                        </label>
+                                    {% endif %}
+                                    {% if page.percent_dbs is not null %}
+                                        <label class="scheme-option">
+                                            <input type="radio" name="scheme" value="dbs">
+                                            <span>DBS <small>{{ catalog_pretty(page.percent_dbs) }}%</small></span>
+                                        </label>
+                                    {% endif %}
+                                    {% if page.percent_edbs is not null %}
+                                        <label class="scheme-option">
+                                            <input type="radio" name="scheme" value="edbs">
+                                            <span>EDBS <small>{{ catalog_pretty(page.percent_edbs) }}%</small></span>
+                                        </label>
+                                    {% endif %}
+                                    {% if page.percent_cc is not null %}
+                                        <label class="scheme-option">
+                                            <input type="radio" name="scheme" value="cc">
+                                            <span>C&amp;C <small>{{ catalog_pretty(page.percent_cc) }}%</small></span>
+                                        </label>
+                                    {% endif %}
+                                </div>
+                                <div class="form-text d-none" id="scheme-hint"></div>
+                            </div>
+                        {% endif %}
                         <div class="row g-3">
                             <div class="col-md-4">
                                 <label class="form-label" for="commission_percent">Комиссия, %</label>
@@ -234,6 +273,10 @@
         category: page.category,
         name: page.subject,
         percent: page.percent,
+        percent_fbs: page.percent_fbs,
+        percent_dbs: page.percent_dbs,
+        percent_edbs: page.percent_edbs,
+        percent_cc: page.percent_cc,
         percent_100: page.percent_100,
         percent_300: page.percent_300
     }|json_encode|raw }}</script>
