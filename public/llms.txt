@@ -1,0 +1,164 @@
+# WebNG Калькулятор
+
+> Бесплатный онлайн-калькулятор юнит-экономики для селлеров Wildberries и Ozon. Считает прибыль с одной продажи, маржу, цену безубыточности и цену под нужную маржу с учётом комиссии, логистики, выкупа, хранения, рекламы, эквайринга, УСН и НДС.
+
+Расчёт выполняется в браузере без регистрации. Комиссии взяты из открытых тарифов площадок и обновляются автоматически. В калькуляторе есть разбивка по схемам продаж: FBO, FBS, DBS, EDBS и C&C для Wildberries, FBO, FBS и RFBS для Ozon.
+
+## Основные страницы
+
+- [Главная страница](https://calc.webng.pro/): калькулятор юнит-экономики Wildberries и Ozon
+- [Калькулятор прибыли Wildberries](https://calc.webng.pro/kalkulyator-pribyli-wildberries): расчёт прибыли с продажи на Wildberries
+- [Калькулятор прибыли Ozon](https://calc.webng.pro/kalkulyator-pribyli-ozon): расчёт прибыли с продажи на Ozon
+- [Статьи и инструкции](https://calc.webng.pro/guides): гайды по юнит-экономике, расходам, налогам и схемам продаж
+- [Политика конфиденциальности](https://calc.webng.pro/privacy)
+
+## Статьи
+
+- [Как посчитать юнит-экономику товара на Wildberries и Ozon](https://calc.webng.pro/guides/kak-poschitat-yunit-ekonomiku)
+  Пошаговый расчёт прибыли с одной продажи: что включить в себестоимость, как учесть комиссию, логистику, выкуп, рекламу, налог и НДС. С формулой и примером.
+- [Какие расходы учитывать селлеру на Wildberries и Ozon в 2026 году](https://calc.webng.pro/guides/rashody-sellera-wb-ozon)
+  Из чего складываются расходы продавца на Wildberries и Ozon: комиссия, логистика и невыкупы, хранение, реклама, эквайринг, налоги и НДС. Что учитывать в расчёте, а что закладывать отдельно.
+- [НДС на УСН с 2026 года для селлеров: ставки 5% и 7%](https://calc.webng.pro/guides/nds-na-usn-2026)
+  Как работает НДС на УСН в 2026 году: порог 20 млн ₽, ставки 5% и 7% без вычета, как выделить налог из цены и посчитать прибыль селлера на Wildberries и Ozon.
+- [FBO или FBS: что выгоднее и как сравнить в калькуляторе](https://calc.webng.pro/guides/fbo-ili-fbs)
+  Чем отличаются FBO и FBS на Wildberries и Ozon, где комиссия и логистика ниже и как сравнить схемы в калькуляторе, чтобы выбрать выгодную.
+
+## Комиссии Wildberries по разделам
+
+- [Автоаксессуары и дополнительное оборудование](https://calc.webng.pro/wildberries/avtoaksessuary-i-dopolnitelnoe-oborudovanie): комиссия 20,5–35,5%
+- [Автозапчасти](https://calc.webng.pro/wildberries/avtozapchasti): комиссия 21,5–35,5%
+- [Автомобили](https://calc.webng.pro/wildberries/avtomobili): комиссия 0,5%
+- [Автохимия и автокосметика](https://calc.webng.pro/wildberries/avtohimiya-i-avtokosmetika): комиссия 29,5–35,5%
+- [Автоэлектроника](https://calc.webng.pro/wildberries/avtoelektronika): комиссия 30,5–35,5%
+- [Аккумуляторы для ТС](https://calc.webng.pro/wildberries/akkumulyatory-dlya-ts): комиссия 27,5–35,5%
+- [Аксессуары](https://calc.webng.pro/wildberries/aksessuary): комиссия 33,5–43,5%
+- [Аксессуары для волос](https://calc.webng.pro/wildberries/aksessuary-dlya-volos): комиссия 32,5–43,5%
+- [Аксессуары для малышей](https://calc.webng.pro/wildberries/aksessuary-dlya-malyshey): комиссия 33,5–43,5%
+- [Аксессуары для обуви](https://calc.webng.pro/wildberries/aksessuary-dlya-obuvi): комиссия 33,5–43,5%
+- [Аксессуары для электроники](https://calc.webng.pro/wildberries/aksessuary-dlya-elektroniki): комиссия 22,5–43,5%
+- [Алкогольная продукция](https://calc.webng.pro/wildberries/alkogolnaya-produktsiya): комиссия 4,5–9,5%
+- [Белье](https://calc.webng.pro/wildberries/bele): комиссия 33,5–43,5%
+- [Белье для малышей](https://calc.webng.pro/wildberries/bele-dlya-malyshey): комиссия 32,5–43,5%
+- [Бижутерия](https://calc.webng.pro/wildberries/bizhuteriya): комиссия 33,5–37,5%
+- [Бытовая техника](https://calc.webng.pro/wildberries/bytovaya-tehnika): комиссия 23,5–34,5%
+- [Бытовая химия](https://calc.webng.pro/wildberries/bytovaya-himiya): комиссия 28,5–38,5%
+- [Ветаптека](https://calc.webng.pro/wildberries/vetapteka): комиссия 18,5–26,5%
+- [Восстановленные](https://calc.webng.pro/wildberries/vosstanovlennye): комиссия 21,5%
+- [Все для садоводства](https://calc.webng.pro/wildberries/vse-dlya-sadovodstva): комиссия 22,5–38,5%
+- [Головные уборы](https://calc.webng.pro/wildberries/golovnye-ubory): комиссия 33,5–43,5%
+- [Готовая еда](https://calc.webng.pro/wildberries/gotovaya-eda): комиссия 16,5–34,5%
+- [Декор интерьера](https://calc.webng.pro/wildberries/dekor-interera): комиссия 27,5–38,5%
+- [Детское питание](https://calc.webng.pro/wildberries/detskoe-pitanie): комиссия 19,5–33,5%
+- [Для праздника](https://calc.webng.pro/wildberries/dlya-prazdnika): комиссия 25,5–41,5%
+- [Животные](https://calc.webng.pro/wildberries/zhivotnye): комиссия 43,5%
+- [Здоровье](https://calc.webng.pro/wildberries/zdorove): комиссия 23,5–41,5%
+- [Игровые консоли и игры](https://calc.webng.pro/wildberries/igrovye-konsoli-i-igry): комиссия 24,5–33,5%
+- [Игрушки](https://calc.webng.pro/wildberries/igrushki): комиссия 22,5–37,5%
+- [Инвестиционные драгоценные металлы](https://calc.webng.pro/wildberries/investitsionnye-dragotsennye-metally): комиссия 29,5%
+- [Канцелярские товары](https://calc.webng.pro/wildberries/kantselyarskie-tovary): комиссия 20,5–38,5%
+- [Климатическая техника](https://calc.webng.pro/wildberries/klimaticheskaya-tehnika): комиссия 22,5–28,5%
+- [Книжная продукция и диски](https://calc.webng.pro/wildberries/knizhnaya-produktsiya-i-diski): комиссия 25,5–38,5%
+- [Красота](https://calc.webng.pro/wildberries/krasota): комиссия 25,5–41,5%
+- [Крупная бытовая техника](https://calc.webng.pro/wildberries/krupnaya-bytovaya-tehnika): комиссия 18,5–28,5%
+- [Лотереи](https://calc.webng.pro/wildberries/loterei): комиссия 10%
+- [Масла и технические жидкости](https://calc.webng.pro/wildberries/masla-i-tehnicheskie-zhidkosti): комиссия 25,5–35,5%
+- [Мебель корпусная и мебель для хранения](https://calc.webng.pro/wildberries/mebel-korpusnaya-i-mebel-dlya-hraneniya): комиссия 25,5–35,5%
+- [Мебель малых форм](https://calc.webng.pro/wildberries/mebel-malyh-form): комиссия 24,5–35,5%
+- [Мебель мягкая и мебель для сна](https://calc.webng.pro/wildberries/mebel-myagkaya-i-mebel-dlya-sna): комиссия 20,5–35,5%
+- [Мебель офисная и торговое оборудование](https://calc.webng.pro/wildberries/mebel-ofisnaya-i-torgovoe-oborudovanie): комиссия 22,5–35,5%
+- [Мебель садовая](https://calc.webng.pro/wildberries/mebel-sadovaya): комиссия 22,5–31%
+- [Мототовары](https://calc.webng.pro/wildberries/mototovary): комиссия 26–35,5%
+- [Недвижимость](https://calc.webng.pro/wildberries/nedvizhimost): комиссия 2,5%
+- [Ноутбуки и компьютеры](https://calc.webng.pro/wildberries/noutbuki-i-kompyutery): комиссия 22,5–33,5%
+- [Обувь](https://calc.webng.pro/wildberries/obuv): комиссия 32,5–41,5%
+- [Одежда](https://calc.webng.pro/wildberries/odezhda): комиссия 33,5–43,5%
+- [Одежда для малышей](https://calc.webng.pro/wildberries/odezhda-dlya-malyshey): комиссия 33,5–43,5%
+- [Оргтехника](https://calc.webng.pro/wildberries/orgtehnika): комиссия 26,5–33,5%
+- [Освещение](https://calc.webng.pro/wildberries/osveschenie): комиссия 34,5–38,5%
+- [Отделочные материалы](https://calc.webng.pro/wildberries/otdelochnye-materialy): комиссия 21,5–37,5%
+- [Периферия и аксессуары](https://calc.webng.pro/wildberries/periferiya-i-aksessuary): комиссия 22,5–33,5%
+- [Посуда и инвентарь](https://calc.webng.pro/wildberries/posuda-i-inventar): комиссия 23,5–38,5%
+- [Продукты](https://calc.webng.pro/wildberries/produkty): комиссия 15,5–30,5%
+- [Профессиональные музыкальные инструменты](https://calc.webng.pro/wildberries/professionalnye-muzykalnye-instrumenty): комиссия 22,5–37,5%
+- [Религия и эзотерика](https://calc.webng.pro/wildberries/religiya-i-ezoterika): комиссия 24,5–34,5%
+- [Рукоделие](https://calc.webng.pro/wildberries/rukodelie): комиссия 23,5–43,5%
+- [Ручной инструмент и оснастка](https://calc.webng.pro/wildberries/ruchnoy-instrument-i-osnastka): комиссия 25,5–40,5%
+- [Садовая техника](https://calc.webng.pro/wildberries/sadovaya-tehnika): комиссия 3–37,5%
+- [Садовые инструменты и полив](https://calc.webng.pro/wildberries/sadovye-instrumenty-i-poliv): комиссия 20,5–38,5%
+- [Сантехника](https://calc.webng.pro/wildberries/santehnika): комиссия 19,5–36,5%
+- [Сервисные услуги](https://calc.webng.pro/wildberries/servisnye-uslugi): комиссия 19,5%
+- [Сертификаты Wildberries](https://calc.webng.pro/wildberries/sertifikaty-wildberries): комиссия 23,5%
+- [Сетевое оборудование](https://calc.webng.pro/wildberries/setevoe-oborudovanie): комиссия 27,5–33,5%
+- [Смартфоны и гаджеты](https://calc.webng.pro/wildberries/smartfony-i-gadzhety): комиссия 25,5–35,5%
+- [Спецодежда и СИЗы](https://calc.webng.pro/wildberries/spetsodezhda-i-sizy): комиссия 22,5–43,5%
+- [Спортивная обувь](https://calc.webng.pro/wildberries/sportivnaya-obuv): комиссия 30,5–43,5%
+- [Спортивная одежда](https://calc.webng.pro/wildberries/sportivnaya-odezhda): комиссия 33,5–43,5%
+- [Спортивное питание и косметика](https://calc.webng.pro/wildberries/sportivnoe-pitanie-i-kosmetika): комиссия 24,5–34,5%
+- [Спортивные аксессуары](https://calc.webng.pro/wildberries/sportivnye-aksessuary): комиссия 23,5–38,5%
+- [Спортивный товар](https://calc.webng.pro/wildberries/sportivnyy-tovar): комиссия 21,5–39%
+- [Страхование](https://calc.webng.pro/wildberries/strahovanie): комиссия 23,5%
+- [Строительные материалы](https://calc.webng.pro/wildberries/stroitelnye-materialy): комиссия 18,5–37,5%
+- [Текстиль для дома](https://calc.webng.pro/wildberries/tekstil-dlya-doma): комиссия 28,5–38,5%
+- [Телевизоры и аудиотехника](https://calc.webng.pro/wildberries/televizory-i-audiotehnika): комиссия 22,5–38,5%
+- [Техника для красоты и здоровья](https://calc.webng.pro/wildberries/tehnika-dlya-krasoty-i-zdorovya): комиссия 24,5–28,5%
+- [Техника для кухни](https://calc.webng.pro/wildberries/tehnika-dlya-kuhni): комиссия 22,5–33,5%
+- [Товары для взрослых](https://calc.webng.pro/wildberries/tovary-dlya-vzroslyh): комиссия 28,5–39,5%
+- [Товары для животных](https://calc.webng.pro/wildberries/tovary-dlya-zhivotnyh): комиссия 14,5–30,5%
+- [Товары для курения](https://calc.webng.pro/wildberries/tovary-dlya-kureniya): комиссия 27,5–37,5%
+- [Товары для малышей](https://calc.webng.pro/wildberries/tovary-dlya-malyshey): комиссия 22,5–35,5%
+- [Товары для отдыха и кемпинга](https://calc.webng.pro/wildberries/tovary-dlya-otdyha-i-kempinga): комиссия 3–37,5%
+- [Транспортные средства](https://calc.webng.pro/wildberries/transportnye-sredstva): комиссия 0,5%
+- [Умный дом и безопасность](https://calc.webng.pro/wildberries/umnyy-dom-i-bezopasnost): комиссия 27,5–34,5%
+- [Фарма](https://calc.webng.pro/wildberries/farma): комиссия 3%
+- [Фото и Видеотехника](https://calc.webng.pro/wildberries/foto-i-videotehnika): комиссия 24,5–37,5%
+- [Хозяйственные товары](https://calc.webng.pro/wildberries/hozyaystvennye-tovary): комиссия 23,5–38,5%
+- [Хранение вещей](https://calc.webng.pro/wildberries/hranenie-veschey): комиссия 25,5–35,5%
+- [Цифровые товары](https://calc.webng.pro/wildberries/tsifrovye-tovary): комиссия 5–15%
+- [Шины и диски](https://calc.webng.pro/wildberries/shiny-i-diski): комиссия 17–35,5%
+- [Шторы и аксессуары](https://calc.webng.pro/wildberries/shtory-i-aksessuary): комиссия 28,5–38,5%
+- [Электрика](https://calc.webng.pro/wildberries/elektrika): комиссия 21,5–35,5%
+- [Электроинструмент и оборудование](https://calc.webng.pro/wildberries/elektroinstrument-i-oborudovanie): комиссия 28,5–40,5%
+- [Ювелирные украшения](https://calc.webng.pro/wildberries/yuvelirnye-ukrasheniya): комиссия 38–42%
+
+## Комиссии Ozon по разделам
+
+- [Автомототехника](https://calc.webng.pro/ozon/avtomototehnika): комиссия 4%
+- [Автотовары](https://calc.webng.pro/ozon/avtotovary): комиссия 47%
+- [Антиквариат и коллекционирование](https://calc.webng.pro/ozon/antikvariat-i-kollektsionirovanie): комиссия 50%
+- [Аптека](https://calc.webng.pro/ozon/apteka): комиссия 51%
+- [Благотворительность](https://calc.webng.pro/ozon/blagotvoritelnost): комиссия 1%
+- [Бытовая техника](https://calc.webng.pro/ozon/bytovaya-tehnika): комиссия 51%
+- [Бытовая химия](https://calc.webng.pro/ozon/bytovaya-himiya): комиссия 48%
+- [Галантерея и аксессуары](https://calc.webng.pro/ozon/galantereya-i-aksessuary): комиссия 52%
+- [Детские товары](https://calc.webng.pro/ozon/detskie-tovary): комиссия 52%
+- [Дом и сад](https://calc.webng.pro/ozon/dom-i-sad): комиссия 52%
+- [Канцелярские товары](https://calc.webng.pro/ozon/kantselyarskie-tovary): комиссия 50%
+- [Кино, музыка, видеоигры, софт](https://calc.webng.pro/ozon/kino-muzyka-videoigry-soft): комиссия 15%
+- [Книги](https://calc.webng.pro/ozon/knigi): комиссия 45%
+- [Красота и гигиена](https://calc.webng.pro/ozon/krasota-i-gigiena): комиссия 52%
+- [Мебель](https://calc.webng.pro/ozon/mebel): комиссия 51%
+- [Музыкальные инструменты](https://calc.webng.pro/ozon/muzykalnye-instrumenty): комиссия 47%
+- [Обувь](https://calc.webng.pro/ozon/obuv): комиссия 52%
+- [Одежда](https://calc.webng.pro/ozon/odezhda): комиссия 52%
+- [Продукты питания](https://calc.webng.pro/ozon/produkty-pitaniya): комиссия 40%
+- [Продукты питания Ozon Fresh](https://calc.webng.pro/ozon/produkty-pitaniya-ozon-fresh): комиссия 23%
+- [Спорт и отдых](https://calc.webng.pro/ozon/sport-i-otdyh): комиссия 52%
+- [Строительство и ремонт](https://calc.webng.pro/ozon/stroitelstvo-i-remont): комиссия 51%
+- [Товары для взрослых](https://calc.webng.pro/ozon/tovary-dlya-vzroslyh): комиссия 43%
+- [Товары для животных](https://calc.webng.pro/ozon/tovary-dlya-zhivotnyh): комиссия 48%
+- [Товары для курения и аксессуары](https://calc.webng.pro/ozon/tovary-dlya-kureniya-i-aksessuary): комиссия 50%
+- [Услуги](https://calc.webng.pro/ozon/uslugi): комиссия 2%
+- [Фермерское хозяйство](https://calc.webng.pro/ozon/fermerskoe-hozyaystvo): комиссия 48%
+- [Хобби и творчество](https://calc.webng.pro/ozon/hobbi-i-tvorchestvo): комиссия 50%
+- [Электроника](https://calc.webng.pro/ozon/elektronika): комиссия 47%
+- [Ювелирные изделия](https://calc.webng.pro/ozon/yuvelirnye-izdeliya): комиссия 47%
+
+## Служебные файлы
+
+- [Карта сайта](https://calc.webng.pro/sitemap.xml): полный список страниц, включая предметы Wildberries и типы товаров Ozon
+
+## Источники и актуальность
+
+- Комиссии Wildberries и Ozon обновлены 2026-12-18
+- Ozon от 2026-10-07: [таблица тарифов](https://cdn.ozone.ru/s3/ozon-disk-api/Seller-edu/files/commissions-tariffs/commissions/Tablica_kategoriy_dlya_rascheta_voznagrazhdeniya_07102026_1791447755.xlsx)
+- Wildberries от 2026-11-28: [таблица тарифов](https://sellerlab.io/wb/komissii.csv)
