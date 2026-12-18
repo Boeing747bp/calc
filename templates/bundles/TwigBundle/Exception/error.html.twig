@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#212529">
+    <meta name="theme-color" content="#f4f5fb">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <title>{{ status_code == 404 ? 'Страница не найдена' : 'Ошибка на сервере' }}</title>
     <link
@@ -13,22 +13,56 @@
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous"
     />
+    <style>
+        body {
+            min-height: 100vh;
+            color: #1e2235;
+            background:
+                radial-gradient(60rem 28rem at 8% -6%, rgba(60, 74, 102, .08), transparent 60%),
+                radial-gradient(48rem 24rem at 100% 0%, rgba(148, 163, 184, .10), transparent 55%),
+                #f4f5fb;
+        }
+        .site-nav {
+            background: rgba(255, 255, 255, .84);
+            border-bottom: 1px solid #e6e8f0;
+        }
+        .site-nav .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -.02em;
+            color: #1e2235;
+        }
+        .btn-primary {
+            --bs-btn-bg: #3c4a66;
+            --bs-btn-border-color: #3c4a66;
+            --bs-btn-hover-bg: #2c374e;
+            --bs-btn-hover-border-color: #2c374e;
+            --bs-btn-active-bg: #222a39;
+            --bs-btn-active-border-color: #222a39;
+            --bs-btn-border-radius: .7rem;
+            box-shadow: 0 4px 10px -7px rgba(44, 55, 78, .55);
+        }
+        .text-secondary {
+            color: #667085 !important;
+        }
+    </style>
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-dark bg-dark mb-4">
+<body>
+<nav class="navbar site-nav mb-4">
     <div class="container">
         <a class="navbar-brand" href="{{ path('calculator') }}">WebNG Калькулятор</a>
     </div>
 </nav>
 <main class="container pb-5">
-    {% if status_code == 404 %}
-        <h1 class="h4">Страница не найдена</h1>
-        <p class="text-secondary">Такой категории нет. Возможно, её переименовали на маркетплейсе.</p>
-    {% else %}
-        <h1 class="h4">Что-то пошло не так</h1>
-        <p class="text-secondary">Попробуйте обновить страницу через минуту.</p>
-    {% endif %}
-    <a class="btn btn-primary" href="{{ path('calculator') }}">К калькулятору</a>
+    <div class="card border-0 p-4" style="border-radius: 18px; box-shadow: 0 1px 2px rgba(22, 25, 60, .04), 0 10px 28px -14px rgba(22, 25, 60, .16);">
+        {% if status_code == 404 %}
+            <h1 class="h4">Страница не найдена</h1>
+            <p class="text-secondary">Такой категории нет. Возможно, её переименовали на маркетплейсе.</p>
+        {% else %}
+            <h1 class="h4">Что-то пошло не так</h1>
+            <p class="text-secondary">Попробуйте обновить страницу через минуту.</p>
+        {% endif %}
+        <div><a class="btn btn-primary" href="{{ path('calculator') }}">К калькулятору</a></div>
+    </div>
 </main>
 </body>
 </html>

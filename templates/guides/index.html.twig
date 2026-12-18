@@ -20,7 +20,7 @@
 <div class="row g-3">
     {% for slug, guide in guides %}
         <div class="col-md-6">
-            <a class="card h-100 shadow-sm text-decoration-none text-dark" href="{{ path('guide', {slug: slug}) }}">
+            <a class="card h-100 shadow-sm text-decoration-none" href="{{ path('guide', {slug: slug}) }}">
                 <div class="card-body">
                     <h2 class="h6">{{ guide.title }}</h2>
                     <p class="small text-secondary mb-2">{{ guide.description }}</p>

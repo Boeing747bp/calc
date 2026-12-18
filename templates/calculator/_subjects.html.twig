@@ -20,9 +20,15 @@
             {% endif %}
             <div id="subject-list">
                 {% for group, items in subjects|group_by_subcategory %}
-                    <div class="subject-group mb-3">
-                        {% if group and not is_subject %}<h3 class="h6 text-secondary mb-2">{{ group }}</h3>{% endif %}
-                        <ul class="list-unstyled subject-list mb-0">
+                    <div class="subject-group">
+                        {% if group and not is_subject %}
+                            {% set fresh = group|slice(-11) == ' Ozon Fresh' %}
+                            <h3 class="subject-group-title">
+                                <span>{{ fresh ? group|slice(0, -11) : group }}</span>
+                                {% if fresh %}<span class="subject-group-tag">Ozon Fresh</span>{% endif %}
+                            </h3>
+                        {% endif %}
+                        <ul class="list-unstyled subject-list">
                             {% for item in items %}
                                 <li>
                                     <a class="d-flex justify-content-between gap-3{% if item.slug == page.subjectSlug|default('') %} fw-semibold{% endif %}" href="{{ path('subject', {marketplace: page.urlMarketplace, slug: page.categorySlug|default(page.slug), subject: item.slug}) }}">

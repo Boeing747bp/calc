@@ -127,28 +127,39 @@
         </div>
     </div>
     <div class="col-lg-5">
-        <div class="card shadow-sm">
+        <div class="card shadow-sm result-card">
             <div class="card-body">
-                <h2 class="h5">Результат</h2>
-                <dl class="row mb-0" id="result">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h5 mb-0">Результат</h2>
+                    <span class="result-badge">с одной продажи</span>
+                </div>
+                <div class="result-summary">
+                    <div class="result-tile">
+                        <span class="result-label">Прибыль</span>
+                        <span class="result-value" data-field="profit">0,00 ₽</span>
+                    </div>
+                    <div class="result-tile">
+                        <span class="result-label">Маржа</span>
+                        <span class="result-value" data-field="margin">0,00 %</span>
+                    </div>
+                </div>
+                <dl class="row result-breakdown mb-0" id="result">
                     <dt class="col-7">Комиссия</dt><dd class="col-5 text-end" data-field="commission">0,00 ₽</dd>
                     <dt class="col-7">Логистика</dt><dd class="col-5 text-end" data-field="logistics">0,00 ₽</dd>
                     <dt class="col-7">Эквайринг</dt><dd class="col-5 text-end" data-field="acquiring">0,00 ₽</dd>
                     <dt class="col-7">Реклама</dt><dd class="col-5 text-end" data-field="ads">0,00 ₽</dd>
                     <dt class="col-7">НДС</dt><dd class="col-5 text-end" data-field="vat">0,00 ₽</dd>
                     <dt class="col-7">Налог</dt><dd class="col-5 text-end" data-field="tax">0,00 ₽</dd>
-                    <dt class="col-7">Прибыль</dt><dd class="col-5 text-end fw-semibold" data-field="profit">0,00 ₽</dd>
-                    <dt class="col-7">Маржа</dt><dd class="col-5 text-end fw-semibold" data-field="margin">0,00 %</dd>
                 </dl>
                 <div class="alert alert-warning small mt-3 mb-0 d-none" id="cost-warning">Укажите себестоимость. Без неё прибыль и маржа сильно завышены.</div>
 
                 <hr>
                 <h3 class="h6">Какую цену ставить</h3>
-                <div class="row g-2 align-items-center mb-2">
+                <div class="row g-2 align-items-center mb-3">
                     <label class="col-7 col-form-label col-form-label-sm" for="target_margin">Нужная маржа, %</label>
                     <div class="col-5"><input class="form-control form-control-sm text-end" id="target_margin" name="target_margin" inputmode="decimal" value="{{ input.target_margin }}"></div>
                 </div>
-                <dl class="row mb-0">
+                <dl class="row g-0 price-box mb-0">
                     <dt class="col-7 fw-normal">Цена безубыточности</dt><dd class="col-5 text-end" data-field="breakeven">—</dd>
                     <dt class="col-7 fw-normal">Цена под маржу</dt><dd class="col-5 text-end fw-semibold" data-field="target_price">—</dd>
                 </dl>
@@ -230,7 +241,7 @@
     <div class="row g-3">
         {% for slug, guide in guides %}
             <div class="col-md-6">
-                <a class="card h-100 shadow-sm text-decoration-none text-dark" href="{{ path('guide', {slug: slug}) }}">
+                <a class="card h-100 shadow-sm text-decoration-none" href="{{ path('guide', {slug: slug}) }}">
                     <div class="card-body">
                         <h3 class="h6">{{ guide.title }}</h3>
                         <p class="small text-secondary mb-0">{{ guide.description }}</p>
